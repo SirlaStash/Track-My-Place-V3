@@ -289,6 +289,52 @@ legend { font-weight: 500; font-size: 0.84rem; padding: 0; margin-bottom: 6px; }
 @keyframes drawer-in { from { transform: translateX(100%); } }
 .drawer .dhead { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 
+/* sign-in: split screen */
+:root { --brand-panel: #4B2E83; }
+:root[data-theme="dark"] { --brand-panel: #241C3D; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --brand-panel: #241C3D; } }
+.login-split { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.login-brand { background: var(--brand-panel); color: #FFFFFF; padding: 36px 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
+.login-brand .brand .name { color: #FFFFFF; font-size: 1.05rem; }
+.login-brand .brand .p2 { color: #D4C9FA; }
+.login-brand .brand small { color: rgba(255, 255, 255, 0.72); }
+.login-brand .brand .logo .cap-base { fill: #CFC4F4; } .login-brand .brand .logo .cap-top { fill: #FFFFFF; } .login-brand .brand .logo .tick { stroke: #4B2E83; }
+.lb-mid { display: flex; flex-direction: column; gap: 14px; max-width: 30rem; }
+.lb-head { font-size: 2.1rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.lb-sub { font-size: 1rem; color: rgba(255, 255, 255, 0.78); max-width: 34ch; }
+.lb-stages { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.lb-stages li { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 0; font-weight: 500; color: rgba(255, 255, 255, 0.92); }
+.lb-stages li + li::before { content: ""; position: absolute; left: 6.5px; top: -6px; height: 12px; width: 1px; background: rgba(255, 255, 255, 0.3); }
+.lb-stages .si { width: 15px; height: 15px; color: #FFFFFF; }
+.lb-stages .si-hold { color: #F7C873; } .lb-stages .si-hired { color: #8FE0A6; }
+.lb-stages .si-hired path, .lb-stages .si-rej path { stroke: var(--brand-panel) !important; }
+.lb-note { font-size: 0.78rem; color: rgba(255, 255, 255, 0.66); }
+.login-main { position: relative; display: grid; place-items: center; padding: 56px 24px 32px; background: var(--bg); }
+.login-theme { position: absolute; top: 16px; right: 16px; }
+.login-box { width: min(420px, 100%); display: flex; flex-direction: column; gap: 14px; outline: none; }
+.login-box h1 { font-size: 1.6rem; }
+.login-box input, .login-box select { width: 100%; }
+.lb-submit { width: 100%; min-height: 38px; }
+.lb-forgot { min-height: 0; padding: 0; font-weight: 500; font-size: 0.8rem; color: var(--accent-text); }
+.demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.demo-grid h2 { font-size: 0.76rem; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+.demo-col { display: flex; flex-direction: column; gap: 6px; }
+.demo-tile { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 6px 8px; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; transition: border-color 150ms ease, transform 140ms var(--ease-out), box-shadow 150ms ease; }
+.demo-tile:hover { border-color: var(--accent); box-shadow: var(--shadow-sm); }
+.demo-tile:active { transform: scale(0.98); }
+.demo-tile span { min-width: 0; }
+.demo-tile b { display: block; font-weight: 500; font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.demo-tile small { display: block; color: var(--muted); font-size: 0.74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 860px) {
+  .login-split { grid-template-columns: minmax(0, 1fr); }
+  .login-brand { padding: 18px 20px; gap: 10px; }
+  .lb-head { font-size: 1.3rem; }
+  .lb-sub, .lb-stages, .lb-note { display: none; }
+  .login-main { padding: 20px 16px 32px; place-items: start center; }
+  .login-theme { top: -48px; right: 12px; }
+  .login-theme .btn { background: transparent; color: #FFFFFF; border-color: rgba(255, 255, 255, 0.35); box-shadow: none; }
+}
+@media (max-width: 420px) { .demo-grid { grid-template-columns: minmax(0, 1fr); } }
 /* demo sign-in */
 .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
 .login-card { width: min(420px, 100%); gap: 14px; padding: 24px; box-shadow: var(--shadow-sm); }
@@ -399,6 +445,16 @@ legend { font-weight: 500; font-size: 0.84rem; padding: 0; margin-bottom: 6px; }
 .sheet-head .ico { width: 14px; height: 14px; }
 .scrim-top { z-index: 44; }
 .scrim-top + .modal, .sheet ~ .modal { z-index: 45; }
+.modal.wide { width: min(600px, calc(100% - 32px)); }
+.qlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.qlist li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 4px 12px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.qlist li:last-child { border-bottom: 0; }
+.qn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r); background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.qn.full { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.qwho { display: flex; flex-direction: column; min-width: 0; }
+.qwho small { color: var(--muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.qact { font-size: 0.82rem; justify-self: end; }
+@media (max-width: 560px) { .qlist li { grid-template-columns: auto minmax(0, 1fr); } .qlist li > .chip, .qlist li > .btn, .qlist li > .qact { grid-column: 2; justify-self: start; } }
 .bm-opts { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .bm-opts legend { font-weight: 500; margin-bottom: 4px; }
 .bm-opts label { font-weight: 400; display: flex; gap: 8px; align-items: center; min-height: 30px; }
@@ -965,23 +1021,29 @@ legend { font-weight: 500; font-size: 0.84rem; padding: 0; margin-bottom: 6px; }
     else { S.tab = 'overview'; setHash('#oip/overview'); }
     S.focus = 'main';
   }
+  /* sign-in: a split screen. The purple side says what the product is and shows the six stages;
+     the form and the demo accounts sit on the right. On a phone the purple side becomes a short header. */
   function loginView() {
     var st = S.lrole === 'student', d = S.draft;
-    var h = '<div class="login-wrap"><main id="main" tabindex="-1" class="panel login-card" aria-labelledby="l-h"><div class="login-top">' + brand('Apprenticeship placement tracker') + themeBtn() + '</div>';
+    var ladder = BSTAGES.filter(function (x) { return x[0] !== 'rej'; });
+    var h = '<div class="login-split"><aside class="login-brand" aria-label="About Track My Place">' + brand('Apprenticeship placement tracker', false);
+    h += '<div class="lb-mid"><p class="lb-head">' + (st ? 'Know where you stand.' : 'From spreadsheets to one source of truth.') + '</p><p class="lb-sub">' + (st ? 'Every application, interview and offer deadline in one place, with a clear next step.' : 'Every HTU student’s applications, company replies and deadlines, by department.') + '</p>';
+    h += '<ol class="lb-stages" aria-label="The stages a student moves through">' + ladder.map(function (x) { return '<li>' + sicon(x[0]) + '<span>' + x[1] + '</span></li>'; }).join('') + '</ol></div>';
+    h += '<p class="lb-note">Prototype V3 · demo data, not an official HTU system</p></aside>';
+    h += '<div class="login-main"><div class="login-theme">' + themeIconBtn() + '</div><main id="main" tabindex="-1" class="login-box" aria-labelledby="l-h">';
     h += '<div><h1 id="l-h">Sign in</h1><p class="muted">Use your university account.</p></div>';
     h += '<div class="seg" role="group" aria-label="I am"><button type="button" data-a="lrole" data-v="student" data-k="lr-student" aria-pressed="' + st + '">Student</button><button type="button" data-a="lrole" data-v="oip" data-k="lr-oip" aria-pressed="' + !st + '">OIP staff</button></div>';
-    h += '<form id="loginForm" class="stack" style="gap:14px" novalidate>';
+    h += '<form id="loginForm" class="stack" style="gap:12px" novalidate>';
     if (S.err) h += '<p class="err" role="alert">' + esc(S.err) + '</p>';
     h += '<div class="fld"><label for="l-email">Email</label><input id="l-email" type="email" data-d="lemail" data-k="l-email" autocomplete="off" placeholder="' + (st ? 'lina@university.example' : 'oip@university.example') + '" value="' + esc(d.lemail || '') + '"></div>';
-    h += '<div class="fld"><label for="l-pass">Password</label><input id="l-pass" type="password" data-k="l-pass" autocomplete="off"></div>';
+    h += '<div class="fld"><div class="row" style="justify-content:space-between"><label for="l-pass">Password</label><button type="button" class="link lb-forgot" data-a="forgot" data-k="l-forgot">Forgot your password?</button></div><input id="l-pass" type="password" data-k="l-pass" autocomplete="off"></div>';
     if (!st) h += '<div class="fld"><label for="l-dept">Your department</label><select id="l-dept" data-d="ldept" data-k="l-dept"><option value="">All departments (OIP manager)</option>' + DEPT_KEYS.map(function (k) { return '<option value="' + k + '"' + (d.ldept === k ? ' selected' : '') + '>' + esc(DEPTS[k].name) + ' coordinator</option>'; }).join('') + '</select></div>';
-    h += '<button type="submit" class="btn primary" data-k="l-submit">Sign in as ' + (st ? 'a student' : 'OIP staff') + '</button></form>';
-    h += '<button type="button" class="link" data-a="forgot" data-k="l-forgot">Forgot your password?</button>';
-    h += '<div class="divider">or use a demo account</div><div class="demo-acc">';
-    h += '<button type="button" class="btn" data-a="demoLogin" data-role="oip" data-k="dl-oip">' + avatar('OIP Manager') + '<span>OIP manager<small>Sees all departments</small></span></button>';
-    DEPT_KEYS.forEach(function (k) { h += '<button type="button" class="btn" data-a="demoLogin" data-role="oip" data-dept="' + k + '" data-k="dl-' + k + '">' + avatar(DEPTS[k].short + ' Coordinator') + '<span>' + esc(DEPTS[k].name) + ' coordinator<small>Sees only ' + esc(DEPTS[k].name) + '</small></span></button>'; });
-    [1, 8, 3, 9].forEach(function (id) { var s = student(id); h += '<button type="button" class="btn" data-a="demoLogin" data-role="student" data-id="' + id + '" data-k="dl-s' + id + '">' + avatar(s.name) + '<span>' + esc(s.name) + '<small>Student · ' + esc(s.major) + ' · ' + stageText(s) + '</small></span></button>'; });
-    h += '</div><p class="login-note">Prototype: sign-in is not checked. Any email and password will work. Please don’t use your real password. Nothing you type here is saved or sent.</p></main></div>';
+    h += '<button type="submit" class="btn primary lb-submit" data-k="l-submit">Sign in as ' + (st ? 'a student' : 'OIP staff') + '</button></form>';
+    h += '<div class="divider">or try a demo account</div><div class="demo-grid">';
+    var tile = function (attrs, key, av, name, sub) { return '<button type="button" class="demo-tile" data-a="demoLogin" ' + attrs + ' data-k="' + key + '">' + avatar(av) + '<span><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span></button>'; };
+    h += '<section aria-labelledby="dg-oip"><h2 id="dg-oip">OIP staff</h2><div class="demo-col">' + tile('data-role="oip"', 'dl-oip', 'OIP Manager', 'OIP manager', 'All departments') + DEPT_KEYS.map(function (k) { return tile('data-role="oip" data-dept="' + k + '"', 'dl-' + k, DEPTS[k].short + ' Coordinator', DEPTS[k].short + ' coordinator', DEPTS[k].name); }).join('') + '</div></section>';
+    h += '<section aria-labelledby="dg-stu"><h2 id="dg-stu">Students</h2><div class="demo-col">' + [1, 8, 3, 9].map(function (id) { var s = student(id); return tile('data-role="student" data-id="' + id + '"', 'dl-s' + id, s.name, s.name, bname(bstage(s))); }).join('') + '</div></section></div>';
+    h += '<p class="login-note">Sign-in is not checked in this prototype: any email and password work. Please don’t use your real password. Nothing you type here is saved or sent.</p></main></div></div>';
     return h;
   }
   function setHash(h) { try { history.replaceState(null, '', h); } catch (e) {} }
@@ -1021,7 +1083,7 @@ legend { font-weight: 500; font-size: 0.84rem; padding: 0; margin-bottom: 6px; }
         }
         break;
       case 'demoLogin': signIn(el.dataset.role, Number(el.dataset.id) || 1, el.dataset.dept || null); break;
-      case 'theme': var nt = isDark() ? 'light' : 'dark'; applyTheme(nt); try { localStorage.setItem(THEME_KEY, nt); } catch (e) {} toast(nt === 'dark' ? 'Dark mode on.' : 'Light mode on.'); break;
+      case 'theme': var nt = isDark() ? 'light' : 'dark'; applyTheme(nt); try { localStorage.setItem(THEME_KEY, nt); } catch (e) {} if (S.auth) toast(nt === 'dark' ? 'Dark mode on.' : 'Light mode on.'); break;
       case 'openOffer':
         if (!S.offer && !(S.view === 'oip' && S.detail) && el && !el.closest('.sheet')) S.panelReturn = el.dataset.k;
         S.offer = id; S.confirm = null; S.gq = ''; S.drawer = null; S.bmove = null;
@@ -1045,14 +1107,14 @@ legend { font-weight: 500; font-size: 0.84rem; padding: 0; margin-bottom: 6px; }
         break;
       case 'view': S.view = el.dataset.v; S.confirm = null; S.drawer = null; setHash('#' + S.view + (S.view === 'oip' ? '/' + S.tab : '/' + S.stab)); break;
       case 'tab':
-        S.tab = el.dataset.t; S.detail = null; S.err = null; S.drawer = null; clearFilters();
+        S.tab = el.dataset.t; S.detail = null; S.err = null; S.drawer = null; S.qview = false; clearFilters();
         setHash('#oip/' + S.tab); S.focus = 'main';
         break;
       case 'stab':
         S.stab = el.dataset.t; S.confirm = null;
         setHash('#student/' + S.stab); S.focus = 'main';
         break;
-      case 'openStudent': if (!S.offer && !S.detail && el && !el.closest('.sheet')) S.panelReturn = el.dataset.k; S.extFor = null; S.gq = ''; S.drawer = null; S.bmove = null; S.detail = id; S.f.lt = 'all'; S.focus = 'panel-close'; break;
+      case 'openStudent': var fromQ = S.qview; S.qview = false; if (!S.offer && !S.detail && el && !el.closest('.sheet')) S.panelReturn = fromQ ? 'open-queue' : el.dataset.k; S.extFor = null; S.gq = ''; S.drawer = null; S.bmove = null; S.detail = id; S.f.lt = 'all'; S.focus = 'panel-close'; break;
       case 'closeStudent': S.focus = 'stu-' + S.detail; S.detail = null; S.tab = S.backTab || 'students'; setHash('#oip/' + S.tab); break;
       case 'clearF': clearFilters(); toast('Filters cleared.'); break;
       case 'tileGo':
@@ -1062,13 +1124,16 @@ legend { font-weight: 500; font-size: 0.84rem; padding: 0; margin-bottom: 6px; }
         S.tab = tg.tab; S.detail = null; S.err = null; S.drawer = null; S.lastAdded = null;
         setHash('#oip/' + S.tab); S.focus = 'main';
         break;
-      case 'goAssign':
+      case 'goAssign': S.qview = false;
         var gs = student(id);
         clearFilters(); S.f.ostatus = 'open';
         S.tab = 'offers'; S.detail = null; setHash('#oip/offers'); S.focus = 'main';
         toast('Showing open opportunities. Choose ' + gs.name.split(' ')[0] + ' in the Assign list.');
         break;
       case 'actTab': S.f.act = el.dataset.v; break;
+      case 'openQueue': S.qview = true; S.bmove = null; if (!S.qdept || (myDept() && S.qdept !== myDept())) S.qdept = myDept() || DEPT_KEYS[0]; S.focus = 'q-close'; break;
+      case 'closeQueue': S.qview = false; S.focus = 'open-queue'; break;
+      case 'qTab': S.qdept = el.dataset.v; S.focus = 'q-' + S.qdept; break;
       case 'sview': S.sview = el.dataset.v; S.bmove = null; break;
       case 'bmoveCancel': S.bmove = null; toast('Cancelled. Nothing changed.'); break;
       case 'bmoveDo': boardMove(); break;
@@ -1181,6 +1246,25 @@ legend { font-weight: 500; font-size: 0.84rem; padding: 0; margin-bottom: 6px; }
     }).join('') + '</ol>';
   }
   /* the accept / release question, shown as a centred pop-up */
+  /* the queue as a pop-up: one department at a time, most company rejections first.
+     Missed deadlines are shown for context only; they don't change the order. */
+  function queueModal() {
+    if (!S.qview || S.view !== 'oip') return '';
+    var depts = myDept() ? [myDept()] : DEPT_KEYS, dk = depts.indexOf(S.qdept) !== -1 ? S.qdept : depts[0];
+    var inDept = function (k) { return queue().filter(function (s) { return sDept(s) === k; }); };
+    var list = inDept(dk);
+    var h = '<div class="scrim scrim-top" data-a="closeQueue"></div><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="q-h" aria-describedby="q-d">';
+    h += '<div class="row" style="justify-content:space-between"><h2 id="q-h">Queue</h2><button type="button" class="btn small icon-close" data-a="closeQueue" data-k="q-close" aria-label="Close">' + icon('close') + '</button></div>';
+    h += '<p id="q-d" class="muted">Most company rejections first. Number 1 gets the next opportunity in their department. Placed students are not in the queue, and students never see their place.</p>';
+    if (depts.length > 1) h += '<div class="seg act-tabs" role="group" aria-label="Department">' + depts.map(function (k) { return '<button type="button" data-a="qTab" data-v="' + k + '" data-k="q-' + k + '" aria-pressed="' + (k === dk) + '">' + esc(DEPTS[k].short) + ' <span class="badge">' + inDept(k).length + '</span></button>'; }).join('') + '</div>';
+    else h += '<p class="muted"><strong>' + esc(DEPTS[dk].name) + '</strong></p>';
+    if (!list.length) h += '<div class="empty"><h3>Nobody is waiting</h3><p class="muted">Every student in ' + esc(DEPTS[dk].name) + ' is placed.</p></div>';
+    else h += '<ol class="qlist">' + list.map(function (s, i) {
+      var st = stats(s.id), full = !canTake(s);
+      return '<li><span class="qn' + (full ? ' full' : '') + '" aria-hidden="true">' + (i + 1) + '</span><span class="qwho"><button type="button" class="link inline" data-a="openStudent" data-id="' + s.id + '" data-k="q-s-' + s.id + '"><span class="sr-only">Number ' + (i + 1) + ', </span>' + esc(s.name) + '</button><small>' + plural(s.rej, 'rejection') + ' · ' + plural(st.missed, 'missed deadline') + (CAP ? ' · ' + roundOf(s) + '/' + CAP + ' applications' : '') + '</small></span>' + statusChip(s) + (full ? '<span class="muted qact">Full</span>' : abtn('goAssign', s.id, 'Find an opportunity', 'q-ga-' + s.id)) + '</li>';
+    }).join('') + '</ol>';
+    return h + '</div>';
+  }
   function confirmModal() {
     var c = S.confirm, o = c && offer(c.id);
     if (!o || S.view !== 'student') return '';
@@ -1418,7 +1502,8 @@ legend { font-weight: 500; font-size: 0.84rem; padding: 0; margin-bottom: 6px; }
     var f = S.f, pq = CFG.priorityQueue;
     var all = oStudents(), list = filteredStudents(), board = S.sview !== 'table';
     var tog = '<div class="seg" role="group" aria-label="Layout"><button type="button" data-a="sview" data-v="board" data-k="sv-board" aria-pressed="' + board + '">Board</button><button type="button" data-a="sview" data-v="table" data-k="sv-table" aria-pressed="' + !board + '">Table</button></div>';
-    var h = pageHead('Students', board ? 'Every student by stage. Drag a card to the next column to record what happened, or use its Move to menu.' : 'Everyone in the programme, with their stage and place in the queue. Select a name for the full log.', tog + (DECIDE ? '<button type="button" class="btn" data-a="remindSoon" data-k="remsoon">Remind students with offers expiring soon</button>' : ''));
+    var qbtn = CFG.priorityQueue ? '<button type="button" class="btn" data-a="openQueue" data-k="open-queue">' + icon('students') + 'View queue</button>' : '';
+    var h = pageHead('Students', board ? 'Every student by stage. Drag a card to the next column to record what happened, or use its Move to menu.' : 'Everyone in the programme, with their stage and place in the queue. Select a name for the full log.', tog + qbtn + (DECIDE ? '<button type="button" class="btn" data-a="remindSoon" data-k="remsoon">Remind students with offers expiring soon</button>' : ''));
     h += '<div class="filters" role="search" aria-label="Filter students"><div class="fld"><label for="f-q">Search by name or major</label><input id="f-q" type="search" data-f="q" data-k="f-q" value="' + esc(f.q) + '"></div>';
     h += selF('status', 'Stage', [['all', 'All']].concat(BSTAGES).concat([['active', 'Interviewing, waiting or on hold']]));
     h += selF('hist', 'History', [['all', 'Any'], ['missed', 'Has missed a deadline'], ['declined', 'Has declined an offer'], ['rejected', 'Has company rejections']]);
@@ -1817,7 +1902,7 @@ legend { font-weight: 500; font-size: 0.84rem; padding: 0; margin-bottom: 6px; }
       h = '<div class="shell">' + topbar() + '<div class="main"><div class="main-inner" style="padding-top:20px">';
       h += '<main id="main" tabindex="-1" class="stack" data-k="main">' + backBtn() + page + '</main></div></div></div>';
       if (S.view === 'oip' && S.drawer === 'add') h += addDrawer();
-      h += panelView() + confirmModal();
+      h += panelView() + confirmModal() + queueModal();
     }
     app.innerHTML = h;
     save();
@@ -1876,6 +1961,7 @@ legend { font-weight: 500; font-size: 0.84rem; padding: 0; margin-bottom: 6px; }
     if (S.drawer) { closeDrawer(); render(); }
     else if (S.confirm) { S.focus = 'ask-' + S.confirm.id; S.confirm = null; render(); }
     else if (S.bmove) { S.focus = 'sc-' + S.bmove.sid; S.bmove = null; render(); }
+    else if (S.qview) { doAction('closeQueue', null); }
     else if (S.offer || (S.view === 'oip' && S.detail)) doAction('closePanel', null);
   });
   /* student board drag and drop: dropping a card asks the OIP to confirm the step it records */
