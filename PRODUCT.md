@@ -11,24 +11,24 @@ Primary: Office of Industry Partnerships (OIP) staff at HTU. Department coordina
 
 Secondary: HTU students looking for, or doing, an apprenticeship. They check their applications, deadlines and updates, often on a phone, and apply to open opportunities. Their screens stay simple.
 
-Tertiary: company supervisors, who only see a single weekly-report form for one placed student, through a private link with no login.
+Companies do not use the platform; the OIP records their answers. Weekly company reports were removed at HTU's request (2026-12-10).
 
 ## Product Purpose
 Replace the spreadsheets, email and WhatsApp the OIP uses today with one place that shows every student's applications and offers, and enforces the OIP's rules automatically. Success: students know where they stand, offers do not sit unanswered, and the OIP sees what needs attention today.
 
 ## Positioning
-Built around HTU's actual apprenticeship rules and the OIP's own workflow (department coordinators, rejection-priority queue, 3 open applications, 7-day decision window, weekly company reports), rather than a generic job board or ATS.
+Built around HTU's actual apprenticeship rules and the OIP's own workflow (department coordinators, rejection-priority queue, 3 open applications, 7-day decision window), rather than a generic job board or ATS.
 
 ## Operating Context
-Used at a desk by OIP staff during the working day, alongside email, phone calls to companies and existing spreadsheets; students use it on phones and laptops. Companies receive the weekly report link by email or WhatsApp. The OIP separately uses Qualify Crew to match offers to student CVs; CV matching is out of scope here.
+Used at a desk by OIP staff during the working day, alongside email, phone calls to companies and existing spreadsheets; students use it on phones and laptops. The OIP separately uses Qualify Crew to match offers to student CVs; CV matching is out of scope here.
 
 ## Capabilities and Constraints
 - Single-file static HTML/CSS/JS prototype (index.html + guide.html), hosted on GitHub Pages; no backend, demo data saved only in the browser.
 - Rules: up to 3 open applications per student (including OIP-assigned ones), a new round only when all are closed; companies reply within 14 days, OIP reminds, then closes for no reply; 7 days to decide on an offer with reminders 2 days before and on the last day; accepting one offer releases the rest; all applications closed with no offer means the OIP follows up.
-- OIP: overview and To do list, student board (Looking, Interviewing, Waiting, On hold, Hired, Rejected) with drag and drop plus a Move to menu, student table, opportunities board and table, company replies, weekly reports, add opportunity, outside placements, OIP notes, CSV export, undo, global search.
+- OIP: overview and To do list, student board (Looking, Interviewing, Waiting, On hold, Hired, Rejected) with drag and drop plus a Move to menu, student table, opportunities board and table, company replies, add opportunity, outside placements, OIP notes, CSV export, undo, global search.
 - Students: home with next step, interviews, open opportunities with search, apply, per-application notes (readable by coordinators and the OIP), merged Updates and history.
 - Demo sign-in with demo accounts, account switching, day advance and reset.
-- Terminology: opportunity, application, offer, placed/hired, coordinator, OIP manager, queue, weekly report.
+- Terminology: opportunity, application, offer, placed/hired, coordinator, OIP manager, queue.
 
 ## Brand Commitments
 - Name: Track My Place. Keep the current graduation-cap logo.

@@ -99,9 +99,9 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--li
 <div class="wrap">
   <header>
     <span class="kicker">Track My Place · How-to guide</span>
-    <h1>Adding opportunities and weekly company reports</h1>
-    <p class="muted">Two short walk-throughs for the Office of Industry Partnerships (OIP): how an offer gets into the system, and how a company reports on a placed student every week.</p>
-    <nav class="toc" aria-label="On this page"><a href="#add">1. Add an opportunity</a><a href="#reports">2. Weekly company reports</a><a href="#about">About this prototype</a><a href="index.html#oip">Open the app</a></nav>
+    <h1>Adding opportunities</h1>
+    <p class="muted">A short walk-through for the Office of Industry Partnerships (OIP): how an offer gets into the system and what happens next. Weekly company reports were removed from V3 at HTU’s request.</p>
+    <nav class="toc" aria-label="On this page"><a href="#add">1. Add an opportunity</a><a href="#about">About this prototype</a><a href="index.html#oip">Open the app</a></nav>
   </header>
 
   <!-- ============ PART 1 ============ -->
@@ -158,87 +158,10 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--li
         <li><b>Interview</b><span class="muted">The student interviews with the company. A student can have up to 3 open applications at a time, including ones you assign.</span></li>
         <li><b>Company replies</b><span class="muted">The OIP records the answer on the Company replies tab. It is overdue after 14 days.</span></li>
         <li><b>7 days to decide</b><span class="muted">If the company accepts, the student has 7 days to decide, with reminders 2 days before and on the last day.</span></li>
-        <li><b>Placed</b><span class="muted">When the student accepts one offer, their other applications are released and weekly reports begin. If all of a student’s applications close with no offer, they appear under Rejected on the student board so the OIP can follow up.</span></li>
+        <li><b>Placed</b><span class="muted">When the student accepts one offer, they are placed and their other applications are released. If all of a student’s applications close with no offer, they appear under Rejected on the student board so the OIP can follow up.</span></li>
       </ol>
     </div>
     <a class="go" href="index.html#oip/add">Try it: open the Add opportunity panel</a>
-  </section>
-
-  <!-- ============ PART 2 ============ -->
-  <section class="part" id="reports" aria-labelledby="rep-h">
-    <div class="part-head">
-      <span class="who">OIP and the company</span>
-      <h2 id="rep-h">2. Weekly company reports</h2>
-      <p class="muted">While a student is on placement, the company sends the OIP a short report every week. This gives the OIP a running record during the placement instead of hearing about it only at the end. Companies need no account, and students do not see these reports.</p>
-    </div>
-
-    <h3>Step A · The OIP sends the link <span class="who" style="margin-left:6px">OIP</span></h3>
-    <ol class="steps">
-      <li><div><p>When a student accepts an offer, the system creates a private report link for that placement.</p></div></li>
-      <li><div><p>Signed in as OIP staff, open the <span class="ui">Weekly reports</span> tab in the top bar. Each placed student has a row. Press <span class="ui">Copy link</span>. (Missing reports also show on the Overview’s To do list with a <span class="ui">Copy report link</span> button.)</p></div></li>
-      <li><div><p>Send the link to the student’s supervisor at the company by email or WhatsApp. They use the same link every week.</p></div></li>
-    </ol>
-    <figure>
-      <div class="screen" aria-hidden="true">
-        <div class="bar"><i></i><i></i><i></i>&nbsp;Track My Place · OIP · Weekly reports</div>
-        <div class="body">
-          <div class="tw"><table><thead><tr><th>Student</th><th>Company and role</th><th>Week</th><th>This week</th><th>Report link</th></tr></thead>
-            <tbody><tr><td><b>Khaled Amr</b></td><td>Citadel Builders<br><span class="muted">Site engineering trainee</span></td><td>Week 2</td><td><span class="chip warn">Not in yet</span></td><td class="rel"><div class="row"><span class="btn">Copy link</span><span class="btn primary">Open company screen (demo)</span></div><em class="num">2</em></td></tr></tbody></table></div>
-          <div class="link">…/index.html#report/cb6-k2q9xa</div>
-        </div>
-      </div>
-      <figcaption>The Weekly reports page. A label shows whether this week’s report is in yet.</figcaption>
-    </figure>
-
-    <h3>Step B · The company fills in the report <span class="who co" style="margin-left:6px">Company</span></h3>
-    <ol class="steps">
-      <li><div><p>The supervisor opens the link. It shows only this one student, with no login and no other students or offers.</p></div></li>
-      <li><div><p>They answer three quick questions (attendance, tasks completed, a 1–5 rating) and can add a note.</p></div></li>
-      <li><div><p>They press <span class="ui">Send week 2 report</span>. A thank-you message confirms it was sent and says when the next one is due.</p></div></li>
-    </ol>
-    <figure>
-      <div class="screen" aria-hidden="true">
-        <div class="bar"><i></i><i></i><i></i>&nbsp;…/index.html#report/cb6-k2q9xa</div>
-        <div class="body">
-          <span class="muted">Citadel Builders · report for the university’s placement office</span>
-          <b style="font-size:1.05rem">Weekly report for Khaled Amr</b>
-          <span class="muted">Site engineering trainee · Week 2 of the placement (Fri 13 Nov to Thu 19 Nov)</span>
-          <div class="fld rel"><b>Attendance this week *</b><div class="row"><span class="pill on">Attended every day</span><span class="pill">Missed 1 or 2 days</span><span class="pill">Missed 3 or more days</span></div><em class="num">2</em></div>
-          <div class="fld"><b>Tasks completed *</b><div class="row"><span class="pill">All planned tasks</span><span class="pill on">Most tasks</span><span class="pill">Some tasks</span><span class="pill">Few or none</span></div></div>
-          <div class="fld"><b>Overall rating this week *</b><div class="row"><span class="pill">1 · Poor</span><span class="pill">2</span><span class="pill">3</span><span class="pill">4 · Good</span><span class="pill on">5 · Excellent</span></div></div>
-          <div class="fld"><b>Note for the OIP (optional)</b><div class="fake tall">Great week on site. Led the morning safety check.</div></div>
-          <div class="row rel"><span class="btn primary">Send week 2 report</span><em class="num" style="position:static">3</em></div>
-        </div>
-      </div>
-      <figcaption>The company’s screen. This is all the company ever sees.</figcaption>
-    </figure>
-
-    <h3>Step C · The OIP reads the report <span class="who" style="margin-left:6px">OIP</span></h3>
-    <ol class="steps">
-      <li><div><p>The report appears straight away under <span class="ui">Weekly reports</span> (in “Latest reports”), and the row changes to <span class="chip ok">Received</span>.</p></div></li>
-      <li><div><p>It is also added to the student’s activity log. Click the student’s name to see every week’s report in one place.</p></div></li>
-      <li><div><p>On the <span class="ui">Overview</span>, the <span class="ui">Weekly reports not in yet</span> card (and the number next to the Weekly reports tab) shows how many placed students are missing this week’s report, so the OIP knows whom to chase.</p></div></li>
-    </ol>
-    <figure>
-      <div class="screen" aria-hidden="true">
-        <div class="bar"><i></i><i></i><i></i>&nbsp;Track My Place · OIP · Weekly reports · Latest reports</div>
-        <div class="body">
-          <div><span class="muted" style="font-family:var(--font-mono);font-size:0.8rem">Mon, 16 Nov 2026 · week 2</span><br><b>Khaled Amr</b> <span class="muted">at Citadel Builders</span></div>
-          <div class="row"><span class="chip ok">Attended every day</span><span class="chip neutral">Tasks: Most tasks</span><span class="chip ok">Rating 5 of 5</span></div>
-          <p>Great week on site. Led the morning safety check.</p>
-        </div>
-      </div>
-      <figcaption>What the OIP sees once the company sends the report.</figcaption>
-    </figure>
-
-    <div class="callout"><b>Good to know</b>
-      <ul>
-        <li>One report per student per week. Weeks count from the day the student accepted the offer.</li>
-        <li>The link only works while the student is placed. An old or mistyped link shows a “not valid” message.</li>
-        <li>In this prototype, <span class="ui">Open company screen (demo)</span> lets you play the company on the same computer. In real use the company opens the link it was sent.</li>
-      </ul>
-    </div>
-    <a class="go" href="index.html#oip/reports">Try it: open the Weekly reports page</a>
   </section>
 
   <!-- ============ ABOUT ============ -->
@@ -251,17 +174,16 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--li
         <li>HTU’s rules, enforced by the system: up to 3 open applications per student (a new round starts when all are closed), the 7-day decision window with reminders, automatic release, the rejection-priority queue within each department, and company replies due within 14 days, with reminders and a “Close: no reply” step.</li>
         <li>A student board for the OIP with six stages (Looking, Interviewing, Waiting, On hold, Hired, Rejected). Drag a card, or use its Move to menu, to record the next step; every move asks to confirm and can be undone.</li>
         <li>Students apply to open opportunities themselves, search them by company, role or field, and keep notes on each application that their coordinator and the OIP can read.</li>
-        <li>A demo sign-in page for students and OIP staff, with sign-out. The company report link works without signing in.</li>
+        <li>A demo sign-in page for students and OIP staff, with sign-out.</li>
         <li>An OIP Overview with what needs attention today and a To do list with one-click actions.</li>
         <li>An Add opportunity panel for offers the OIP receives from companies. Companies cannot post themselves.</li>
         <li>An opportunities board that shows every opportunity moving from Open to Placed, with a table view for filtering.</li>
         <li>Undo for one-click actions such as assigning, recording a company’s answer or returning an opportunity to the pool.</li>
         <li>Search for any student or company from the top bar, and a student page that shows the next action.</li>
         <li>Three departments (Computing &amp; Informatics, Engineering Technology, Built Environment Technology). Each OIP coordinator sees only their department’s students and offers; the OIP manager sees all. Students only see offers and fields from their own department.</li>
-        <li>A page for each opportunity, with its details, the student, the right actions and its full history. Click a company name anywhere to open it.</li>
+        <li>Opportunities and students open in a side panel over the page you are on, with their details, the right actions and the full history; decisions ask in a small pop-up.</li>
         <li>A Back button on every page, a light/dark mode switch, and slogans: “Know where you stand” for students and “From spreadsheets to one source of truth” for the OIP.</li>
-        <li>A narrow company screen, opened from a per-student link, used only for a weekly report.</li>
-        <li>A student Home page that shows the next step, plus interviews, open opportunities, and one “Updates and history” timeline.</li>
+        <li>A student Home page that shows the next step, plus interviews, open opportunities, and one “History” timeline with updates from the OIP and their own notes.</li>
         <li>Full logs per student, private OIP notes, filters and CSV export.</li>
       </ul>
     </div>
@@ -269,7 +191,7 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--li
       <ul>
         <li>No real login: the sign-in page is a demo. Any email and password work, passwords are never stored, and demo accounts (and “Switch account” in the demo controls) let you change user quickly. No real HTU data and no emails. Companies and students are fictional. Demo changes are saved only in your own browser; “Reset demo data” clears them.</li>
         <li>No payments or plan upgrades. No links to job sites or partner platforms.</li>
-        <li>No company portal beyond the weekly report screen.</li>
+        <li>No company portal: companies don’t use the platform. Weekly company reports were removed at HTU’s request.</li>
       </ul>
     </div>
   </section>
