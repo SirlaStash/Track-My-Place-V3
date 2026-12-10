@@ -1,19 +1,25 @@
-# Track My Place: Prototype V2
+# Track My Place: Prototype V3 (final prototype)
 
-A clickable prototype of a platform that tracks each student's apprenticeship status and offers in one place, for HTU's Office of Industry Partnerships (OIP). Built by Team 4×4 for the HTU Entrepreneurship Bootcamp.
+A clickable prototype of a platform that tracks each student's apprenticeship applications and offers in one place, for HTU's Office of Industry Partnerships (OIP). Built by Team 4×4 for the HTU Entrepreneurship Bootcamp.
 
 > **Prototype only.** Demo data and fictional companies. Not an official HTU system or a launched product. The sign-in page accepts any email and password and checks nothing. Please don't use a real password.
+
+Earlier versions: [Prototype V1](https://sirlastash.github.io/Track-My-Place/) · [Prototype V2](https://sirlastash.github.io/Track-My-Place-V2/)
 
 ## Try it
 
 - `index.html`: the app. Sign in with one of the demo accounts on the sign-in page.
-- `guide.html`: how-to guide for adding opportunities and weekly company reports.
+- `guide.html`: how-to guide for adding opportunities, weekly company reports, and what this prototype shows.
 
 ## What it shows
 
-- **Student view:** home page with the next step, interviews, open opportunities in your department, preferred scope, history and updates.
-- **OIP view:** overview with what needs attention, students, an opportunities board, company replies and weekly reports. Each department coordinator only sees their own department; the OIP manager sees all.
-- **HTU's rules enforced by the system:** at most 3 opportunities per student, 7 days to decide on an offer, automatic release, a rejection-priority queue and overdue company replies after 14 days.
+- **Student view:** home page with the next step, interviews, open opportunities in your department (with search), and one "Updates and history" timeline. Students apply themselves and keep notes on each application.
+- **OIP view:** overview with what needs attention, a student board with six stages (Looking, Interviewing, Waiting, On hold, Hired, Rejected) and drag and drop, an opportunities board, company replies and weekly reports. Each department coordinator only sees their own department; the OIP manager sees all.
+- **HTU's rules enforced by the system:** up to 3 open applications per student, 7 days to decide on an offer with reminders, automatic release, a rejection-priority queue within each department, and company replies due within 14 days.
 - **Company weekly reports** through a private per-student link, with no company login.
+
+## Changes from V2
+
+Based on testing with students and OIP coordinators, and on the OIP's updated process: the 3-application limit with rounds, the student board, per-application notes, search instead of a preferred-scope page, merged updates and history, and closing applications when a company does not reply.
 
 Demo changes are saved only in your own browser. Use **Demo → Reset demo data** to start over.

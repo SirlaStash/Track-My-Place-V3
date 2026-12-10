@@ -292,6 +292,18 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
 .bcard select { width: 100%; }
 .bcard .actions .btn { flex: 1 1 auto; }
 @media (max-width: 1180px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* OIP student board: one column per stage, cards can be dragged */
+.sboard { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.sboard .col { min-height: 180px; border: 2px dashed transparent; padding: 8px; }
+.sboard .col.over { border-color: var(--accent); }
+.col-d { font-size: 0.8rem; padding: 0 6px; margin-top: -6px; }
+.scard { cursor: grab; padding: 10px; gap: 6px; }
+.scard.dragging { opacity: 0.5; }
+.scard select { font-size: 0.85rem; }
+.bm-opts { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.bm-opts legend { font-weight: 600; margin-bottom: 4px; }
+@media (max-width: 1180px) { .sboard { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .sboard .col { min-height: 0; } }
 
 /* student detail summary */
 .sum-top { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: center; }
@@ -372,10 +384,9 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     var seen = {}, out = [];
     function add(f) { var k = lc(f); if (f && !seen[k]) { seen[k] = 1; out.push(f); } }
     S.offers.forEach(function (o) { if (!dk || oDept(o) === dk) oFields(o).forEach(add); });
-    S.students.forEach(function (s) { if (!dk || sDept(s) === dk) s.scope.forEach(add); });
     return out.sort(function (a, b) { return a.localeCompare(b); });
   }
-  function fixDepts() { S.offers.forEach(function (o) { if (!o.dept) o.dept = deptOfScope(oFields(o)[0]) || (o.sid && student(o.sid) ? sDept(student(o.sid)) : 'ci'); }); }
+  function fixDepts() { S.offers.forEach(function (o) { if (!o.dept) o.dept = deptOfScope(oFields(o)[0]) || (o.sid && student(o.sid) ? sDept(student(o.sid)) : 'ci'); }); if (!S.snotes) S.snotes = {}; S.students.forEach(function (s) { if (s.round == null) s.round = active(s.id).length; }); }
   var SLOGAN = { student: 'Know where you stand', oip: 'From spreadsheets to one source of truth' };
   /* OIP access: a coordinator (auth.dept set) only sees their department; the OIP manager (no dept) sees all */
   function myDept() { return S.auth && S.auth.role === 'oip' ? (S.auth.dept || null) : null; }
@@ -394,8 +405,8 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     useTenant(tenant);
     return {
       day: 0, view: view || 'student', tenant: tenant || 'htu', token: null, me: 1, tab: 'overview', stab: 'home', confirm: null, focus: null, detail: null, backTab: 'students',
-      drawer: null, drawerReturn: null, demoOpen: false, draft: {}, err: null, lastAdded: null, oview: 'board', gq: '', seen: {}, auth: null, lrole: 'student', offer: null, navStack: [], navLast: null, goingBack: false,
-      f: { q: '', status: 'all', scope: 'all', hist: 'all', ostatus: 'all', oscope: 'all', oq: '', rstatus: 'all', lt: 'all', pool: 'all', rep: 'all' },
+      drawer: null, drawerReturn: null, demoOpen: false, draft: {}, err: null, lastAdded: null, oview: 'board', sview: 'board', bmove: null, gq: '', seen: {}, auth: null, lrole: 'student', offer: null, navStack: [], navLast: null, goingBack: false,
+      f: { q: '', status: 'all', scope: 'all', hist: 'all', ostatus: 'all', oscope: 'all', oq: '', rstatus: 'all', lt: 'all', pool: 'all', rep: 'all', act: 'all' },
       students: [
         { id: 1, name: 'Lina Haddad', major: 'Computer Science', scope: ['Software', 'Data & AI'], rej: 0 },
         { id: 2, name: 'Omar Nasser', major: 'Cyber Security', scope: ['Cyber security', 'Software'], rej: 2 },
@@ -403,7 +414,7 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
         { id: 4, name: 'Yazan Odeh', major: 'Mechanical Engineering', scope: ['Mechanical', 'Industrial'], rej: 3 },
         { id: 5, name: 'Dana Saleh', major: 'Data Science & AI', scope: ['Data & AI'], rej: 0 },
         { id: 6, name: 'Khaled Amr', major: 'Civil Engineering', scope: ['Civil', 'Architecture'], rej: 1 },
-        { id: 7, name: 'Rana Yousef', major: 'Industrial Engineering', scope: ['Industrial', 'Mechanical'], rej: 0 },
+        { id: 7, name: 'Rana Yousef', major: 'Industrial Engineering', scope: ['Industrial', 'Mechanical'], rej: 2, round: 0, followUp: true },
         { id: 8, name: 'Tariq Mansour', major: 'Game Design & Development', scope: ['Software'], rej: 0 },
         { id: 9, name: 'Noor Khatib', major: 'Architectural Engineering', scope: ['Architecture', 'Civil'], rej: 0 }
       ],
@@ -413,10 +424,10 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
         { id: 3, company: 'Amman Cloud Works', role: 'Cloud support trainee', scope: 'Software', sid: 1, st: 'held', at: -1 },
         { id: 4, company: 'Jordan Valley Energy', role: 'Electrical systems trainee', scope: 'Electrical', sid: 3, st: 'held', at: -6 },
         { id: 5, company: 'Citadel Builders', role: 'Site engineering trainee', scope: 'Civil', sid: 6, st: 'accepted', at: -12, pd: -10, token: 'cb6-k2q9xa' },
-        { id: 6, company: 'Levant Secure', role: 'Security analyst trainee', scope: 'Cyber security', sid: 2, st: 'interview', at: null, iv: -16, rem: [] },
+        { id: 6, company: 'Levant Secure', role: 'Security analyst trainee', scope: 'Cyber security', sid: 2, st: 'interview', at: null, iv: -16, ivDone: -10, rem: [] },
         { id: 7, company: 'Orchid Manufacturing', role: 'Maintenance engineering trainee', scope: 'Mechanical', sid: 4, st: 'interview', at: null, iv: -9, rem: [] },
         { id: 8, company: 'Petra Analytics', role: 'Machine learning intern', scope: 'Data & AI', sid: 5, st: 'interview', at: null, iv: -4, rem: [] },
-        { id: 9, company: 'Wadi Power', role: 'Solar systems trainee', scope: 'Energy', sid: 3, st: 'interview', at: null, iv: -15, rem: [] },
+        { id: 9, company: 'Wadi Power', role: 'Solar systems trainee', scope: 'Energy', sid: 3, st: 'interview', at: null, iv: -15, ivDone: -8, rem: [] },
         { id: 10, company: 'Zarqa Digital', role: 'Backend developer trainee', scope: 'Software', sid: null, st: 'open', at: null, jd: 'https://example.com/zarqa-digital/backend-trainee', web: 'https://example.com/zarqa-digital', req: '3rd year or above \u00b7 Python or Java \u00b7 3 days a week', apply: 'https://example.com/zarqa-digital/apply' },
         { id: 11, company: 'Aqaba Logistics', role: 'Industrial engineering trainee', scope: 'Industrial', sid: null, st: 'open', at: null },
         { id: 12, company: 'Salt Data Labs', role: 'Data engineering trainee', scope: 'Data & AI', sid: null, st: 'open', at: null, jd: 'https://example.com/salt-data-labs/data-engineering', web: 'https://example.com/salt-data-labs', req: 'SQL \u00b7 basic Python \u00b7 interest in data pipelines', apply: 'https://example.com/salt-data-labs/apply' },
@@ -432,12 +443,13 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
         4: [{ day: -9, type: 'assigned', company: 'Orchid Manufacturing', role: 'Maintenance engineering trainee' }, { day: -12, type: 'rejected', company: 'Aqaba Marine Works', role: 'Mechanical trainee' }, { day: -22, type: 'rejected', company: 'Karak Engineering', role: 'Maintenance trainee' }, { day: -31, type: 'missed', company: 'Zarqa Fabrication', role: 'Production trainee' }, { day: -38, type: 'offered', company: 'Zarqa Fabrication', role: 'Production trainee' }, { day: -45, type: 'rejected', company: 'Gulf Industrial', role: 'Industrial trainee' }],
         5: [{ day: -4, type: 'assigned', company: 'Petra Analytics', role: 'Machine learning intern' }],
         6: [{ day: -4, type: 'report', company: 'Citadel Builders', role: 'Site engineering trainee', week: 1, rating: 4 }, { day: -10, type: 'taken', company: 'Citadel Builders', role: 'Site engineering trainee' }, { day: -12, type: 'offered', company: 'Citadel Builders', role: 'Site engineering trainee' }, { day: -35, type: 'rejected', company: 'Amman Structures', role: 'Site trainee' }],
-        7: [],
+        7: [{ day: -1, type: 'noreply', company: 'Irbid Steel', role: 'Process engineering trainee' }, { day: -6, type: 'rejected', company: 'Aqaba Port Services', role: 'Operations trainee' }, { day: -9, type: 'rejected', company: 'Karak Engineering', role: 'Quality trainee' }, { day: -20, type: 'applied', company: 'Irbid Steel', role: 'Process engineering trainee' }, { day: -21, type: 'applied', company: 'Aqaba Port Services', role: 'Operations trainee' }, { day: -22, type: 'applied', company: 'Karak Engineering', role: 'Quality trainee' }],
         8: [{ day: -6, type: 'assigned', company: 'Pixel Oasis Games', role: 'Game programming trainee' }],
         9: []
       },
       reports: { 6: [{ week: 1, day: -4, attendance: 'Attended every day', tasks: 'Most tasks', rating: 4, note: 'Settled in well on site and is always on time.' }] },
       oipNotes: { 1: [], 2: [{ day: -6, text: 'Called to check scope. Prefers cyber security roles only.' }], 3: [], 4: [{ day: -8, text: 'Asked about the Orchid Manufacturing reply. Still waiting.' }], 5: [], 6: [], 7: [{ day: -2, text: 'Joined the programme late. Scope confirmed by email.' }], 8: [], 9: [] },
+      snotes: { 8: [{ oid: 15, company: 'Pixel Oasis Games', role: 'Game programming trainee', day: -2, text: 'Technical interview done. They asked me to build a small Unity prototype by next week.' }] },
       nextId: 100
     };
   }
@@ -461,8 +473,8 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     else if (r.tab) { S.tab = r.tab; S.detail = null; S.drawer = null; }
   }
   /* demo data is saved in this browser so a refresh keeps it; "Reset demo data" clears it */
-  var STORE = 'track-my-place-v2-demo-2';
-  function dataOf(x) { return { students: x.students, offers: x.offers, notes: x.notes, log: x.log, reports: x.reports, oipNotes: x.oipNotes, nextId: x.nextId }; }
+  var STORE = 'track-my-place-v3-demo-1';
+  function dataOf(x) { return { students: x.students, offers: x.offers, notes: x.notes, log: x.log, reports: x.reports, oipNotes: x.oipNotes, snotes: x.snotes, nextId: x.nextId }; }
   /* only who is signed in is kept (role and student id), never a password */
   function save() { try { localStorage.setItem(STORE, JSON.stringify({ d: dataOf(S), day: S.day, me: S.me, seen: S.seen, auth: S.auth })); } catch (e) {} }
   function load() {
@@ -495,11 +507,27 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
   function placedOffer(sid) { return S.offers.filter(function (o) { return o.st === 'accepted' && o.sid === sid; })[0]; }
   function daysLeft(o) { return o.at + DECIDE - S.day; }
   /* HTU limit: a student may HOLD at most CAP offers (offers a company has accepted). Interviews and applications are not limited. */
-  function underCap(sid) { return CAP == null || held(sid).length < CAP; }
-  function overCap(sid) { return CAP != null && held(sid).length > CAP; }
+  /* applications: up to CAP open at once (applied or assigned by the OIP). A new round starts only when all of them are closed. */
+  function roundOf(s) { return s.round || 0; }
+  function canTake(s) { return !placedOffer(s.id) && (CAP == null || roundOf(s) < CAP); }
+  function startApp(s) { s.round = roundOf(s) + 1; s.followUp = false; }
+  function checkRound(sid) {
+    var s = student(sid); if (!s || active(sid).length) return;
+    var was = roundOf(s); s.round = 0;
+    if (was && !placedOffer(sid)) {
+      s.followUp = true;
+      note(sid, 'All your applications are closed without an offer. You can apply to new opportunities now, and the OIP will contact you.');
+      S.oipNotes[sid].unshift({ day: S.day, text: 'All ' + plural(was, 'application') + ' closed without an offer. Contact the student.', flag: true });
+    }
+  }
+  /* student stages for the OIP board; a student with several applications sits in the furthest stage */
+  var BSTAGES = [['look', 'Looking'], ['int', 'Interviewing'], ['wait', 'Waiting'], ['hold', 'On hold'], ['hired', 'Hired'], ['rej', 'Rejected']];
+  var BDESC = { look: 'No open applications', int: 'Applied or matched, interview in progress', wait: 'Interview done, waiting for the company', hold: 'Holding an offer, still deciding', hired: 'Placed, including outside placements', rej: 'All applications closed with no offer' };
+  function bstage(s) { if (placedOffer(s.id)) return 'hired'; if (held(s.id).length) return 'hold'; var w = waiting(s.id); if (w.some(function (o) { return o.ivDone != null; })) return 'wait'; if (w.length) return 'int'; return s.followUp ? 'rej' : 'look'; }
+  function bname(k) { return BSTAGES.filter(function (x) { return x[0] === k; })[0][1]; }
   function overdue(o) { return REPLY != null && S.day - o.iv > REPLY; }
   function expiring(o) { return o.st === 'held' && DECIDE != null && daysLeft(o) >= 0 && daysLeft(o) <= 2; }
-  function capText(sid) { var h = held(sid).length, w = waiting(sid).length; return (CAP == null ? 'holding ' + plural(h, 'offer') : 'holding ' + h + ' of ' + CAP + ' offers') + ' \u00b7 ' + plural(w, 'interview'); }
+  function capText(sid) { var s = student(sid), h = held(sid).length; return (CAP == null ? '' : roundOf(s) + ' of ' + CAP + ' applications in use \u00b7 ') + 'holding ' + plural(h, 'offer'); }
   function weekOf(o) { return Math.floor((S.day - o.pd) / 7) + 1; }
   function reportFor(sid, wk) { return (S.reports[sid] || []).filter(function (r) { return r.week === wk; })[0]; }
   /* clean shareable link: site address + #report/token, with no query string. When the page is opened
@@ -516,7 +544,7 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     return a;
   }
   var REASONS = ['Prefer another company', 'Role or field is not a good fit', 'Location or transport', 'Pay or conditions', 'Prefer not to say'];
-  var EV = { applied: ['info', 'Applied'], assigned: ['info', 'Matched'], offered: ['info', 'Company offer'], taken: ['ok', 'Taken'], declined: ['neutral', 'Declined'], passed: ['neutral', 'Released after accepting another'], missed: ['crit', 'Missed deadline'], rejected: ['warn', 'Rejected by company'], reminder: ['info', 'Reminder sent'], returned: ['neutral', 'Returned to pool by the OIP'], report: ['ok', 'Weekly company report'], external: ['ok', 'Placed outside the university'] };
+  var EV = { applied: ['info', 'Applied'], assigned: ['info', 'Matched'], interviewed: ['info', 'Interview done'], offered: ['info', 'Company offer'], taken: ['ok', 'Taken'], declined: ['neutral', 'Declined'], passed: ['neutral', 'Released after accepting another'], missed: ['crit', 'Missed deadline'], rejected: ['warn', 'Rejected by company'], noreply: ['warn', 'Closed: no reply'], followup: ['info', 'Followed up by the OIP'], reminder: ['info', 'Reminder sent'], returned: ['neutral', 'Returned to pool by the OIP'], report: ['ok', 'Weekly company report'], external: ['ok', 'Placed outside the university'] };
   function evText(e) {
     var c = e.company + ' (' + e.role + ')';
     switch (e.type) {
@@ -529,6 +557,9 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
       case 'missed': return 'Did not decide on ' + c + ' in time, so it was released.';
       case 'returned': return 'The OIP returned ' + c + ' to the open pool.';
       case 'applied': return 'Applied to ' + c + ' directly. The company reviews applications and replies.';
+      case 'interviewed': return 'Interview with ' + c + ' done. Waiting for the company\u2019s answer.';
+      case 'noreply': return c + ' did not reply after reminders, so the application was closed.';
+      case 'followup': return 'The OIP followed up after all applications closed. Back to looking.';
       case 'report': return e.company + ' sent the week ' + e.week + ' report. Rating ' + e.rating + ' of 5.';
       case 'external': return 'Placed at ' + c + ', found outside the university. Recorded by the OIP' + (e.start ? '; starts ' + e.start : '') + '.';
       default: return c + ' did not offer a place after the interview.';
@@ -576,7 +607,7 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
   try { applyTheme(localStorage.getItem(THEME_KEY)); } catch (e) {}
   function themeBtn() { var d = isDark(); return '<button type="button" class="btn small iconbtn" data-a="theme" data-k="theme" aria-label="Switch to ' + (d ? 'light' : 'dark') + ' mode">' + icon(d ? 'sun' : 'moon') + (d ? 'Light mode' : 'Dark mode') + '</button>'; }
   /* Back button: every page change is remembered, and Back returns to the previous page (or to the home page) */
-  var STU_NAV_LABEL = { home: 'Home', interviews: 'Interviews', pool: 'Open opportunities', scope: 'Preferred scope', history: 'History', updates: 'Updates' };
+  var STU_NAV_LABEL = { home: 'Home', interviews: 'Interviews', pool: 'Open opportunities', updates: 'Updates and history' };
   function navKey() { return S.view === 'oip' ? 'oip|' + S.tab + '|' + (S.detail || '') + '|' + (S.offer || '') : 'student|' + S.stab + '|' + (S.offer || ''); }
   function homeKey() { return S.view === 'oip' ? 'oip|overview||' : 'student|home|'; }
   function applyKey(k) {
@@ -623,21 +654,13 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
         return (b.rej - a.rej) || (active(a.id).length - active(b.id).length) || a.name.localeCompare(b.name);
       });
   }
-  function eligible(o) { return queue().filter(function (s) { return sDept(s) === oDept(o) && fitsScope(s, o); }); }
-  /* who the OIP can assign: the queue first (scope matches), then any other student in the same department.
-     HTU's offer limit and "already placed" still apply. */
-  function assignCandidates(o) {
-    var q = eligible(o);
-    var other = S.students.filter(function (s) { return sDept(s) === oDept(o) && canSeeS(s) && !placedOffer(s.id) && !fitsScope(s, o); })
-      .sort(function (a, b) { return a.name.localeCompare(b.name); });
-    return { q: q, other: other, all: q.concat(other) };
-  }
+  function eligible(o) { return queue().filter(function (s) { return sDept(s) === oDept(o) && canSeeS(s) && canTake(s); }); }
+  /* who the OIP can assign: the department's queue (most rejections first), minus students with no free application or a placement */
+  function assignCandidates(o) { var q = eligible(o); return { q: q, other: [], all: q }; }
   function assignSelect(o, visible) {
     var c = assignCandidates(o);
-    var opt = function (x, tag) { return '<option value="' + x.id + '">' + esc(x.name) + (tag ? ' (' + tag + ')' : '') + '</option>'; };
     return '<label ' + (visible ? '' : 'class="sr-only" ') + 'for="assign-' + o.id + '">' + (visible ? 'Assign to' : 'Assign ' + esc(o.company) + ' to') + '</label><select id="assign-' + o.id + '">' +
-      (c.q.length ? '<optgroup label="' + (CFG.priorityQueue ? 'Queue order (field matches their scope)' : 'Field matches their scope') + '">' + c.q.map(function (x, i) { return opt(x, i === 0 && CFG.priorityQueue ? 'next in queue' : ''); }).join('') + '</optgroup>' : '') +
-      (c.other.length ? '<optgroup label="Other students in ' + esc(DEPTS[oDept(o)].name) + '">' + c.other.map(function (x) { return opt(x, 'outside their scope'); }).join('') + '</optgroup>' : '') + '</select>';
+      c.q.map(function (x, i) { return '<option value="' + x.id + '">' + esc(x.name) + (i === 0 && CFG.priorityQueue ? ' (next in queue)' : '') + (CAP ? ' \u00b7 ' + roundOf(x) + ' of ' + CAP + ' used' : '') + '</option>'; }).join('') + '</select>';
   }
   function chip(kind, text) { return '<span class="chip chip-' + kind + '">' + esc(text) + '</span>'; }
   function badge(n, kind, label) { return n ? '<span class="badge' + (kind ? ' ' + kind : '') + '"><span class="sr-only">' + esc(label || '') + ' </span>' + n + '</span>' : ''; }
@@ -647,14 +670,7 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     if (d < 0) return chip('crit', 'Deadline passed');
     return chip(d <= 1 ? 'crit' : (d <= 2 ? 'warn' : 'info'), d === 0 ? 'Last day to decide' : plural(d, 'day') + ' left');
   }
-  function statusChip(s) {
-    var po = placedOffer(s.id), extra = active(s.id).length;
-    if (po) return chip('ok', 'Placed') + (extra ? ' ' + chip('warn', extra + ' still assigned') : '');
-    var n = held(s.id).length, w = waiting(s.id).length;
-    if (n > 0) return chip('info', 'Holding ' + n + (n === 1 ? ' offer' : ' offers'));
-    if (w > 0) return chip('info', 'Interviewing');
-    return chip('warn', 'Searching');
-  }
+  function statusChip(s) { var k = bstage(s), extra = active(s.id).length; return chip({ look: 'warn', int: 'info', wait: 'info', hold: 'info', hired: 'ok', rej: 'crit' }[k], bname(k)) + (k === 'hired' && extra ? ' ' + chip('warn', extra + ' still assigned') : ''); }
   function pageHead(title, sub, actions, kicker) {
     return '<div class="pagehead"><div class="ph-txt">' + (kicker ? '<span class="kicker">' + kicker + '</span>' : '') + '<h1>' + esc(title) + '</h1>' + (sub ? '<p class="muted">' + sub + '</p>' : '') + '</div>' + (actions ? '<div class="actions">' + actions + '</div>' : '') + '</div>';
   }
@@ -665,13 +681,14 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
   function assign(oid, sid) {
     var o = offer(oid), s = student(sid);
     if (!o || !s || o.st !== 'open') return false;
-    var why = placedOffer(sid) ? 'is already placed' : (sDept(s) !== oDept(o) ? 'is in a different department' : '');
+    var why = placedOffer(sid) ? 'is already placed' : (sDept(s) !== oDept(o) ? 'is in a different department' : (!canTake(s) ? 'already has ' + CAP + ' open applications' : ''));
     if (why) { toast('Not allowed: ' + s.name + ' ' + why + '.'); return false; }
-    var outside = !fitsScope(s, o), jumped = CFG.priorityQueue && !outside && eligible(o)[0] !== s;
-    o.st = 'interview'; o.sid = sid; o.iv = S.day; o.rem = []; o.at = null;
-    logEv(sid, 'assigned', o, outside ? { pick: 'outside' } : (jumped ? { pick: 'direct' } : null));
+    var jumped = CFG.priorityQueue && eligible(o)[0] !== s;
+    startApp(s);
+    o.st = 'interview'; o.sid = sid; o.iv = S.day; o.rem = []; o.at = null; o.ivDone = null;
+    logEv(sid, 'assigned', o, jumped ? { pick: 'direct' } : null);
     note(sid, 'The OIP matched you with ' + o.company + ' (' + o.role + '). Interview with the company.' + (REPLY ? ' It should reply within ' + REPLY + ' days.' : ''));
-    return outside ? 'outside' : (jumped ? 'direct' : 'queue');
+    return jumped ? 'direct' : 'queue';
   }
   function hasApplied(sid, pid) { return (S.log[sid] || []).some(function (e) { return e.type === 'applied' && e.from === pid; }); }
   function appsFor(pid) { return S.offers.filter(function (x) { return x.app && x.from === pid; }); }
@@ -681,10 +698,12 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
       if (sid && type) logEv(sid, type, o, reason ? { reason: reason } : null);
       var ix = S.offers.indexOf(o); if (ix !== -1) S.offers.splice(ix, 1);
       if (sid && why) note(sid, why);
+      if (sid) checkRound(sid);
       return;
     }
     if (sid && type) logEv(sid, type, o, reason ? { reason: reason } : null);
-    o.st = 'open'; o.sid = null; o.at = null; o.iv = null; o.rem = [];
+    o.st = 'open'; o.sid = null; o.at = null; o.iv = null; o.rem = []; o.ivDone = null;
+    if (sid) checkRound(sid);
     if (sid && why) note(sid, why);
   }
   function advance(n) {
@@ -704,6 +723,83 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     if (!DECIDE) { toast('Moved forward ' + plural(n, 'day') + '. This plan has no deadlines, so nothing changed automatically.'); return; }
     toast('Moved forward ' + plural(n, 'day') + '. ' + (released ? plural(released, 'offer') + ' released after the deadline. ' : 'No offers expired. ') + (reminded ? plural(reminded, 'reminder') + ' sent to students.' : ''));
   }
+  function markInterview(o) {
+    o.ivDone = S.day; logEv(o.sid, 'interviewed', o);
+    note(o.sid, 'Your interview with ' + o.company + ' is recorded as done. The company replies' + (REPLY ? ' within about ' + REPLY + ' days of matching' : '') + ', and the OIP records its answer.');
+  }
+  function recordOffer(o) {
+    o.st = 'held'; o.at = S.day; o.iv = null; o.rem = [];
+    logEv(o.sid, 'offered', o);
+    note(o.sid, o.company + ' accepted you and made an offer.' + (DECIDE ? ' Decide by ' + fmt(S.day + DECIDE) + '.' : ''));
+  }
+  function recordReject(o) {
+    var sid = o.sid;
+    student(sid).rej += 1;
+    logEv(sid, 'rejected', o);
+    note(sid, o.company + ' did not offer you a place.');
+    release(o, null, null);
+  }
+  /* the student accepts one offer: they are placed and every other application is released */
+  function acceptOffer(id, byOip) {
+    var ao = offer(id), others = active(ao.sid).filter(function (o) { return o.id !== id; });
+    if (CFG.autoRelease) others.forEach(function (o) { release(o, 'Released: ' + o.company + ' went back to other students when you accepted another offer.', 'passed'); });
+    ao.st = 'accepted'; ao.pd = S.day; ao.token = newToken(ao.sid);
+    if (ao.app) { var post = offer(ao.from); if (post && post.st === 'open') S.offers.splice(S.offers.indexOf(post), 1); }
+    student(ao.sid).round = 0; student(ao.sid).followUp = false;
+    logEv(ao.sid, 'taken', ao);
+    note(ao.sid, (byOip ? 'The OIP recorded that you accepted ' : 'You accepted ') + ao.company + '. You are placed.');
+    return others.length;
+  }
+  function followUp(s) {
+    s.followUp = false;
+    logEv(s.id, 'followup', { company: 'OIP', role: 'follow-up' });
+    S.oipNotes[s.id].unshift({ day: S.day, text: 'Followed up with the student. Back to looking.' });
+  }
+  /* OIP student board: a drop (or the Move to menu) records one real step, after the OIP confirms it */
+  var BMOVES = {
+    'int>wait': { verb: 'Record that the interview is done', pick: function (s) { return waiting(s.id).filter(function (o) { return o.ivDone == null; }); } },
+    'wait>hold': { verb: 'Record that the company accepted. The student\u2019s ' + DECIDE + '-day decision window starts today', pick: function (s) { return waiting(s.id).filter(function (o) { return o.ivDone != null; }); } },
+    'wait>rej': { verb: 'Record that the company rejected the student', pick: function (s) { return waiting(s.id); } },
+    'int>rej': { verb: 'Record that the company rejected the student', pick: function (s) { return waiting(s.id); } },
+    'hold>hired': { verb: 'Record that the student accepted this offer. Their other applications are released', pick: function (s) { return held(s.id); } },
+    'rej>look': { verb: 'Mark the student as followed up. They go back to Looking', pick: null }
+  };
+  function whyNot(from, to) {
+    if (from === 'hired') return 'A placed student can\u2019t be moved from the board.';
+    if (to === 'hired') return 'Only a student holding an offer can move to Hired. For a placement found outside the university, open the student and use Record outside placement.';
+    if (to === 'int') return 'Students move to Interviewing when they apply, or when you assign them an opportunity under Opportunities.';
+    if (to === 'hold' && from === 'int') return 'Record that the interview is done first: move the card to Waiting.';
+    if (to === 'hold') return 'On hold is for students holding an offer. Move a card there from Waiting when the company accepts.';
+    if (to === 'wait') return 'Waiting is for students whose interview is done. Move a card there from Interviewing.';
+    if (to === 'look') return 'Students go back to Looking by themselves when their applications close. From Rejected, move them here after you follow up.';
+    if (to === 'rej') return 'Rejected updates by itself when all of a student\u2019s applications close without an offer.';
+    return 'That move doesn\u2019t match a real step, so the card stayed where it was.';
+  }
+  function askMove(sid, to) {
+    var s = student(sid); if (!s || !canSeeS(s)) return;
+    var from = bstage(s), k = from + '>' + to, def = BMOVES[k];
+    if (from === to) return;
+    if (!def) { S.bmove = null; toast(s.name + ' stayed in ' + bname(from) + '. ' + whyNot(from, to)); return; }
+    if (def.pick && !def.pick(s).length) { toast('Nothing to record for ' + s.name + ' there.'); return; }
+    S.bmove = { sid: sid, from: from, to: to }; S.focus = 'bm-yes';
+  }
+  function boardMove() {
+    var m = S.bmove; if (!m) return;
+    var s = student(m.sid), k = m.from + '>' + m.to, def = BMOVES[k];
+    if (!s || !def || bstage(s) !== m.from) { S.bmove = null; return; }
+    var r = document.querySelector('input[name="bm-app"]:checked'), o = r ? offer(Number(r.value)) : null;
+    if (def.pick && !o) { toast('Choose which application first.'); return; }
+    S.bmove = null;
+    var co = o ? o.company : '';
+    if (k === 'int>wait') markInterview(o);
+    else if (k === 'wait>hold') recordOffer(o);
+    else if (k === 'wait>rej' || k === 'int>rej') recordReject(o);
+    else if (k === 'hold>hired') acceptOffer(o.id, true);
+    else if (k === 'rej>look') followUp(s);
+    var now = bstage(s);
+    toast('Saved: ' + s.name + ' moved from ' + bname(m.from) + ' to ' + bname(m.to) + (co ? ' (' + co + ')' : '') + '.' + (now !== m.to ? ' They show under ' + bname(now) + ' because of their other applications.' : ''));
+    S.focus = 'sc-' + s.id;
+  }
   function isUrl(u) { return /^https?:\/\/[^\s.]+\.[^\s]+$/i.test(u); }
   /* demo data uses reserved example.com addresses: show those as non-clickable demo links; real links open in a new tab */
   function isDemoUrl(u) { return /^https?:\/\/(www\.)?example\.com(\/|$)/i.test(u); }
@@ -713,7 +809,7 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     var s = student(sid), d = S.draft, co = (d.ecompany || '').trim(), role = (d.erole || '').trim(), start = (d.estart || '').trim(), nt = (d.enote || '').trim();
     if (!s || placedOffer(sid)) return;
     if (!co || !role) { S.err = 'Please add the company and the role.'; S.focus = !co ? 'ex-company' : 'ex-role'; return; }
-    var others = active(sid);
+    var others = active(sid); s.round = 0;
     others.forEach(function (o) { release(o, 'Released: ' + o.company + ' went back to other students because you were placed outside the university.', 'passed'); });
     var startTxt = start ? new Date(start + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
     var o = { id: S.nextId++, company: co, role: role, scope: '', dept: sDept(s), sid: sid, st: 'accepted', at: S.day, pd: S.day, token: newToken(sid), external: true, start: startTxt, notes: nt, added: S.day };
@@ -794,7 +890,7 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     S.focus = S.drawerReturn || null; S.drawer = null; S.lastAdded = null; S.err = null; S.drawerReturn = null;
     if (location.hash === '#oip/add') setHash('#oip/' + S.tab);
   }
-  var UNDOABLE = { apply: 1, assign: 1, returnPool: 1, logReject: 1, logOffer: 1, doAccept: 1, doRelease: 1, addSave: 1, extSave: 1 };
+  var UNDOABLE = { apply: 1, assign: 1, returnPool: 1, logReject: 1, logOffer: 1, doAccept: 1, doRelease: 1, addSave: 1, extSave: 1, ivDone: 1, noReply: 1, followUp: 1, bmoveDo: 1, addSNote: 1 };
   function doAction(a, el) {
     var id = el && el.dataset.id ? Number(el.dataset.id) : null;
     var snap = UNDOABLE[a] ? JSON.stringify(dataOf(S)) : null;
@@ -803,9 +899,9 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
       case 'oview': S.oview = el.dataset.v; break;
       case 'apply':
         var post2 = offer(id), me2 = student(S.me);
-        if (!post2 || post2.st !== 'open' || oDept(post2) !== sDept(me2) || placedOffer(me2.id) || hasApplied(me2.id, post2.id)) break;
+        if (!post2 || post2.st !== 'open' || oDept(post2) !== sDept(me2) || !canTake(me2) || hasApplied(me2.id, post2.id)) break;
         var ap = { id: S.nextId++, company: post2.company, role: post2.role, scope: post2.scope, dept: oDept(post2), jd: post2.jd, web: post2.web, req: post2.req, apply: post2.apply, sid: me2.id, st: 'interview', at: null, iv: S.day, rem: [], app: true, from: post2.id, added: S.day };
-        S.offers.push(ap);
+        S.offers.push(ap); startApp(me2);
         logEv(me2.id, 'applied', ap, { from: post2.id });
         note(me2.id, 'You applied to ' + post2.company + ' (' + post2.role + '). The company reviews applications and replies' + (REPLY ? ' within about ' + REPLY + ' days' : '') + '.');
         toast('Applied to ' + post2.company + '. You are now interviewing.' + (post2.apply ? ' Finish by filling in the company\u2019s application form below.' : ''));
@@ -867,32 +963,41 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
         setHash('#oip/' + S.tab); S.focus = 'main';
         break;
       case 'goAssign':
-        var gs = student(id), scs = []; S.offers.filter(function (o) { return o.st === 'open' && oDept(o) === sDept(gs) && fitsScope(gs, o); }).forEach(function (o) { oFields(o).forEach(function (f) { if (gs.scope.map(lc).indexOf(lc(f)) !== -1) scs.push(f); }); });
-        scs = scs.filter(function (x, i) { return scs.indexOf(x) === i; });
-        clearFilters(); S.f.ostatus = 'open'; S.f.oscope = scs.length === 1 ? scs[0] : 'all';
+        var gs = student(id);
+        clearFilters(); S.f.ostatus = 'open';
         S.tab = 'offers'; S.detail = null; setHash('#oip/offers'); S.focus = 'main';
-        toast('Showing open opportunities that match ' + gs.name + '’s scope. Choose ' + gs.name.split(' ')[0] + ' in the Assign list.');
+        toast('Showing open opportunities. Choose ' + gs.name.split(' ')[0] + ' in the Assign list.');
         break;
-      case 'pool': S.f.pool = S.f.pool === 'mine' ? 'all' : 'mine'; break;
-      case 'scope':
-        var me = student(S.me), sc = el.dataset.s, i = me.scope.indexOf(sc);
-        if (i === -1) { me.scope.push(sc); toast('Added ' + sc + ' to your preferred scope.'); }
-        else if (me.scope.length > 1) { me.scope.splice(i, 1); toast('Removed ' + sc + ' from your preferred scope.'); }
-        else toast('Keep at least one preferred scope so the OIP can match you.');
+      case 'sview': S.sview = el.dataset.v; S.bmove = null; break;
+      case 'bmoveCancel': S.bmove = null; toast('Cancelled. Nothing changed.'); break;
+      case 'bmoveDo': boardMove(); break;
+      case 'ivDone':
+        var ivo = offer(id);
+        if (ivo && ivo.st === 'interview' && ivo.ivDone == null) { markInterview(ivo); toast('Interview recorded as done. ' + student(ivo.sid).name + ' is now waiting for ' + ivo.company + '\u2019s answer.'); }
+        break;
+      case 'noReply':
+        var nr = offer(id), nrs = nr.sid;
+        logEv(nrs, 'noreply', nr);
+        release(nr, nr.company + ' did not reply after reminders, so this application is closed.', null);
+        toast('Closed: ' + nr.company + ' did not reply. ' + student(nrs).name + '\u2019s log is updated.');
+        break;
+      case 'followUp': var fu = student(id); followUp(fu); toast(fu.name + ' is marked as followed up and is back to Looking.'); break;
+      case 'addSNote':
+        var sn = document.getElementById('snote-' + id), stx = sn ? sn.value.trim() : '', so = offer(id);
+        if (!so || so.sid !== S.me) break;
+        if (!stx) { toast('Write a note first.'); S.focus = 'snote-' + id; break; }
+        if (!S.snotes[S.me]) S.snotes[S.me] = [];
+        S.snotes[S.me].unshift({ oid: so.id, company: so.company, role: so.role, day: S.day, text: stx });
+        toast('Note saved. Your coordinator and the OIP can read it.'); S.focus = 'snote-' + id;
         break;
       case 'askAccept': S.confirm = { type: 'accept', id: id }; S.focus = 'confirm-yes'; break;
       case 'askRelease': S.confirm = { type: 'release', id: id }; S.focus = 'confirm-yes'; break;
       case 'cancel': S.focus = S.confirm ? 'ask-' + S.confirm.id : null; S.confirm = null; break;
       case 'doAccept':
-        var ao = offer(id), others = active(ao.sid).filter(function (o) { return o.id !== id; });
-        if (CFG.autoRelease) others.forEach(function (o) { release(o, 'Released: ' + o.company + ' went back to other students when you accepted another offer.', 'passed'); });
-        ao.st = 'accepted'; ao.pd = S.day; ao.token = newToken(ao.sid);
-        if (ao.app) { var post = offer(ao.from); if (post && post.st === 'open') S.offers.splice(S.offers.indexOf(post), 1); }
-        logEv(ao.sid, 'taken', ao);
-        note(ao.sid, 'You accepted ' + ao.company + '. You are placed.');
-        if (!others.length) toast('Offer accepted. You are placed.');
-        else if (CFG.autoRelease) toast('Offer accepted. ' + plural(others.length, 'other offer') + ' released to other students.');
-        else toast('Offer accepted. Your ' + plural(others.length, 'other opportunity') + ' stay assigned until the OIP updates them.');
+        var n2 = acceptOffer(id, false);
+        if (!n2) toast('Offer accepted. You are placed.');
+        else if (CFG.autoRelease) toast('Offer accepted. ' + plural(n2, 'other application') + ' released.');
+        else toast('Offer accepted. Your ' + plural(n2, 'other opportunity') + ' stay assigned until the OIP updates them.');
         S.confirm = null; S.focus = 'main'; break;
       case 'doRelease':
         var ro = offer(id), nm = ro.company;
@@ -911,25 +1016,14 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
         toast(rp.company + ' returned to the open pool. ' + rpn + '’s log is updated.');
         break;
       case 'logReject':
-        var rj = offer(id), rsid = rj.sid;
-        student(rsid).rej += 1;
-        logEv(rsid, 'rejected', rj);
-        note(rsid, rj.company + ' did not offer you a place.');
-        release(rj, null, null);
-        toast('Rejection logged for ' + student(rsid).name + '. ' + (CFG.priorityQueue ? 'Their queue priority goes up and ' : '') + rj.company + ' returns to the open pool.');
+        var rj = offer(id), rsn = student(rj.sid).name;
+        recordReject(rj);
+        toast('Rejection logged for ' + rsn + '. ' + (CFG.priorityQueue ? 'Their queue priority goes up. ' : '') + 'This application is closed.');
         break;
       case 'logOffer':
         var lo = offer(id);
-        var wasFull = CAP != null && held(lo.sid).length >= CAP;
-        lo.st = 'held'; lo.at = S.day; lo.iv = null; lo.rem = [];
-        logEv(lo.sid, 'offered', lo);
-        note(lo.sid, lo.company + ' accepted you and made an offer.' + (DECIDE ? ' Decide by ' + fmt(S.day + DECIDE) + '.' : ''));
-        if (wasFull) {
-          var nh = held(lo.sid).length;
-          S.oipNotes[lo.sid].unshift({ day: S.day, text: 'Over the limit: ' + lo.company + ' accepted this student while they already held ' + CAP + ' offers (now ' + nh + '). Contact the student.', flag: true });
-          note(lo.sid, 'You now hold ' + nh + ' offers, which is more than the limit of ' + CAP + '. The OIP will contact you about what happens next.');
-          toast('Recorded, but ' + student(lo.sid).name + ' now holds ' + nh + ' offers, over the limit of ' + CAP + '. A note was added to their page so the OIP can contact them.');
-        } else toast('Company offer logged for ' + student(lo.sid).name + '.' + (DECIDE ? ' Their ' + DECIDE + '-day decision window starts today.' : ''));
+        recordOffer(lo);
+        toast('Company offer logged for ' + student(lo.sid).name + '.' + (DECIDE ? ' Their ' + DECIDE + '-day decision window starts today.' : ''));
         break;
       case 'remind':
         var rv = offer(id);
@@ -977,8 +1071,8 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
   function stepList(s) {
     var p = !!placedOffer(s.id), h = held(s.id).length, ac = active(s.id).length;
     var steps = [
-      { t: 'Scope set', done: true },
-      { t: 'Matched, interviewing', done: ac > 0 || p },
+      { t: 'Applied', done: ac > 0 || p },
+      { t: 'Interview done', done: h > 0 || p || waiting(s.id).some(function (o) { return o.ivDone != null; }) },
       { t: 'Company offer received', done: h > 0 || p },
       { t: 'Placed', done: p }
     ];
@@ -1016,11 +1110,10 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
   }
   function rulesList() {
     var r = [];
-    r.push('The OIP matches you with opportunities based on your scope. You can interview for as many as the OIP sends you to.');
-    if (CAP) r.push('You can hold up to <strong>' + CAP + ' offers</strong> at a time (offers a company has accepted you for).');
+    r.push('Apply to open opportunities yourself, or the OIP matches you with one.' + (CAP ? ' You can have up to <strong>' + CAP + ' applications</strong> open at a time. To apply to more, wait until all of them are closed.' : ''));
     r.push('You interview. The company replies' + (REPLY ? ' within about ' + REPLY + ' days' : '') + ', and the OIP records the answer.');
-    if (DECIDE) r.push('When a company accepts you, you have <strong>' + DECIDE + ' days</strong> to decide.' + (CFG.autoRelease ? ' If you accept, your other opportunities go back to other students.' : ''));
-    else r.push('When a company accepts you, tell the OIP your decision. The OIP updates your status.');
+    if (DECIDE) r.push('When a company accepts you, you have <strong>' + DECIDE + ' days</strong> to decide, with reminders 2 days before and on the last day. You can hold more than one offer while you decide.');
+    r.push('When you accept one offer, you are placed and your other applications are released.');
     return '<ul class="rules">' + r.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
   }
   function studentNotes(s) {
@@ -1030,14 +1123,14 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
   }
   function studentNav(s) {
     var po = placedOffer(s.id), hs = held(s.id), notes = studentNotes(s), warnN = notes.filter(function (n) { return n.warn; }).length;
-    var inScope = S.offers.filter(function (o) { return o.st === 'open' && oDept(o) === sDept(s) && fitsScope(s, o); }).length;
+    var openN = S.offers.filter(function (o) { return o.st === 'open' && oDept(o) === sDept(s) && !hasApplied(s.id, o.id); }).length;
+    if (S.stab === 'history') S.stab = 'updates';
+    if (S.stab === 'scope') S.stab = 'pool';
     var items = [
       ['home', 'Home', badge(hs.length, hs.length ? (hs.some(expiring) ? 'warn' : 'info') : '', 'offers to decide')],
       ['interviews', 'Interviews', po ? null : badge(waiting(s.id).length, waiting(s.id).some(overdue) ? 'warn' : 'info', 'interviews')],
-      ['pool', 'Open opportunities', po ? null : badge(inScope, '', 'in your scope')],
-      ['scope', 'Preferred scope', badge(s.scope.length, '', 'fields chosen')],
-      ['history', 'History', ''],
-      ['updates', 'Updates', badge(unreadOf(s) || warnN, warnN ? 'warn' : 'info', unreadOf(s) ? 'unread' : 'deadline warnings')]
+      ['pool', 'Open opportunities', po ? null : badge(openN, '', 'open')],
+      ['updates', 'Updates and history', badge(unreadOf(s) || warnN, warnN ? 'warn' : 'info', unreadOf(s) ? 'unread' : 'deadline warnings')]
     ].filter(function (t) { return t[2] !== null; });
     if (!items.some(function (t) { return t[0] === S.stab; })) S.stab = 'home';
     return items;
@@ -1054,28 +1147,21 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     } else if (ws.length) {
       h += '<div class="next" role="group" aria-label="Your next step"><span class="k">Your next step</span><strong>Wait for ' + (ws.length === 1 ? 'the company’s reply' : plural(ws.length, 'company reply').replace('replys', 'replies')) + '</strong><p>Nothing to do right now. The OIP records the answer and you will see it here.</p></div>';
     } else {
-      h += '<div class="next" role="group" aria-label="Your next step"><span class="k">Your next step</span><strong>Wait for a match</strong><p>You have no opportunities yet. The OIP will match you with one that fits. Make sure your preferred scope includes every field you would accept.</p><div class="actions"><button type="button" class="btn small" data-a="stab" data-t="scope" data-k="go-scope">Check my scope</button></div></div>';
+      h += '<div class="next" role="group" aria-label="Your next step"><span class="k">Your next step</span><strong>Apply to an opportunity</strong><p>You have no open applications. Browse open opportunities and apply' + (CAP ? ' to up to ' + CAP : '') + '. The OIP can also match you with one.</p><div class="actions"><button type="button" class="btn small primary" data-a="stab" data-t="pool" data-k="go-pool">See open opportunities</button></div></div>';
     }
     h += '<section aria-label="Your progress">' + stepList(s) + '</section>';
     var left2 = '';
     if (!po) {
       if (hs.length) left2 += '<section class="stack" aria-labelledby="h-dec"><h2 id="h-dec">Offers to decide on</h2>' + hs.map(offerCard).join('') + '</section>';
       if (ws.length) left2 += '<section class="stack" aria-labelledby="h-wait"><h2 id="h-wait">Waiting for a company reply</h2>' + ws.map(waitCard).join('') + '</section>';
-      if (CAP && hs.length >= CAP) left2 += '<p class="muted">You hold the maximum of ' + CAP + ' offers. You can keep interviewing, but you will need to release an offer before you can hold another.</p>';
-      if (!act) left2 += '<div class="empty"><h3>No opportunities right now</h3><p class="muted">The OIP matches you with opportunities that fit your scope. See what is open under Open opportunities.</p></div>';
+      if (CAP && roundOf(s) >= CAP) left2 += '<p class="muted">You have used all ' + CAP + ' applications. You can apply again once all of them are closed.</p>';
+      if (!act) left2 += '<div class="empty"><h3>No opportunities right now</h3><p class="muted">Apply to open opportunities' + (CAP ? ', up to ' + CAP + ' at a time' : '') + '. The OIP can also match you with one.</p></div>';
     } else left2 += '<div class="panel"><h2>Your placement</h2><p><strong>' + esc(po.company) + '</strong> <span class="muted">' + esc(po.role) + '</span></p><p class="muted">Your company sends the OIP a short report each week while you are there.</p></div>';
     h += '<div class="grid-2"><div class="stack">' + left2 + '</div><aside class="panel" aria-labelledby="h-how"><h2 id="h-how">How it works</h2>' + rulesList() + '</aside></div>';
     return h;
   }
   /* the student's current interviews: each opens on the normal offer page */
-  function stageText(s) {
-    if (placedOffer(s.id)) return 'placed';
-    var h = held(s.id).length, w = waiting(s.id).length;
-    if (h && w) return 'interviewing + offer to decide';
-    if (h) return 'deciding on ' + plural(h, 'offer');
-    if (w) return 'interviewing';
-    return 'searching';
-  }
+  function stageText(s) { return bname(bstage(s)).toLowerCase(); }
   function interviewsPage(s) {
     var ws = waiting(s.id).slice().sort(function (a, b) { return a.iv - b.iv; });
     var h = pageHead('Interviews', 'Opportunities you applied to, or that the OIP matched you with. You interview, then the company replies' + (REPLY ? ' within about ' + REPLY + ' days' : '') + ' and the OIP records the answer. Select a company to see the full offer.');
@@ -1088,35 +1174,34 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
   }
   function poolPage(s) {
     var open = S.offers.filter(function (o) { return o.st === 'open' && oDept(o) === sDept(s); });
-    var mine = open.filter(function (o) { return fitsScope(s, o); });
-    var list = (S.f.pool === 'mine' ? mine : open).slice().sort(function (a, b) { return (s.scope.indexOf(b.scope) !== -1) - (s.scope.indexOf(a.scope) !== -1); });
-    var h = pageHead('Open opportunities', 'Not assigned to anyone right now: ' + open.length + ' in total, ' + mine.length + ' in your scope. Open one to read the job description and apply. You can apply to as many as you like.' + (DECIDE ? ' If a company accepts you, you get ' + DECIDE + ' days to decide.' : ''),
-      '<button type="button" class="btn small" data-a="pool" data-k="poolbtn" aria-pressed="' + (S.f.pool === 'mine') + '">' + (S.f.pool === 'mine' ? 'Showing my scope only' : 'Show my scope only') + '</button>');
-    if (!list.length) return h + '<div class="empty"><h3>Nothing to show</h3><p class="muted">No open opportunities match this filter.</p></div>';
+    /* search: matches the company, the role or any field from the job description */
+    var q = S.f.pool === 'all' ? '' : String(S.f.pool || ''), term = q.trim().toLowerCase();
+    var list = !term ? open : open.filter(function (o) { return (o.company + ' ' + o.role + ' ' + oFields(o).join(' ')).toLowerCase().indexOf(term) !== -1; });
+    var left = CAP == null ? null : CAP - roundOf(s), po = placedOffer(s.id);
+    var h = pageHead('Open opportunities', open.length + ' open in ' + esc(DEPTS[sDept(s)].name) + '. Open one to read the job description and apply.' + (po || left == null ? '' : (left > 0 ? ' You can apply to ' + plural(left, 'more opportunity') + ' right now.' : ' You can apply to more once all your current applications are closed.')));
+    h += '<div class="filters" role="search" aria-label="Filter open opportunities"><div class="fld"><label for="f-pool">Search by company, role or field</label><input id="f-pool" type="search" data-f="pool" data-k="f-pool" autocomplete="off" placeholder="For example: data, backend, Zarqa" value="' + esc(q) + '"></div></div>' + countLine(list.length, open.length, 'opportunities');
+    if (!list.length) return h + '<div class="empty"><h3>No matches</h3><p class="muted">No open opportunity matches “' + esc(q.trim()) + '”. Try another word, or clear the search to see everything.</p></div>';
     h += '<ul class="pool" aria-label="Open opportunities">' + list.map(function (o) {
-      var m = fitsScope(s, o), tag;
-      tag = (m ? chip('ok', 'In your scope') : chip('neutral', 'Outside your scope')) + (hasApplied(s.id, o.id) ? chip('info', 'Applied') : '');
-      return '<li class="' + (m ? 'match' : '') + '"><div><div class="co">' + offerLink(o) + '</div><div class="muted">' + esc(o.role) + '</div></div><div class="row">' + chip('neutral', o.scope) + tag + '</div></li>';
+      return '<li><div><div class="co">' + offerLink(o) + '</div><div class="muted">' + esc(o.role) + '</div></div><div class="row">' + chip('neutral', o.scope) + (hasApplied(s.id, o.id) ? chip('info', 'Applied') : '') + '</div></li>';
     }).join('') + '</ul>';
     return h;
   }
-  function scopePage(s) {
-    var h = pageHead('Preferred scope', 'The OIP uses this to match offers to you. Choose every field you would accept.');
-    h += '<div class="panel"><p class="muted">These are the fields that appear in ' + esc(DEPTS[sDept(s)].name) + ' job descriptions. Choose every one you would accept.</p><div class="scopes" role="group" aria-label="Preferred scope">' + fieldsFor(sDept(s)).map(function (x) { return '<button type="button" data-a="scope" data-s="' + esc(x) + '" data-k="sc-' + esc(x) + '" aria-pressed="' + (s.scope.map(lc).indexOf(lc(x)) !== -1) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
-    h += '<p class="muted">Selected: ' + esc(s.scope.join(', ')) + '.</p></div>';
-    return h;
-  }
-  function historyPage(s) {
-    var hst = stats(s.id), hl = S.log[s.id].filter(function (e) { return e.type !== 'report'; });
-    var h = pageHead('History', 'The OIP sees this history too: ' + plural(hst.offered, 'offer') + ' received, ' + hst.taken + ' taken, ' + hst.declined + ' declined, ' + hst.missed + ' missed, ' + plural(hst.rejected, 'company rejection') + '.');
-    h += '<div class="panel">' + (hl.length ? '<ul class="notes log" aria-label="Your history">' + hl.map(function (e) { return '<li><time>' + fmtFull(e.day) + '</time><span class="row">' + chip(EV[e.type][0], EV[e.type][1]) + '</span><span>' + esc(evText(e)) + '</span></li>'; }).join('') + '</ul>' : '<p class="muted">Nothing yet.</p>') + '</div>';
-    return h;
-  }
   function unreadOf(s) { return Math.max(0, S.notes[s.id].length - (S.seen[s.id] || 0)); }
+  /* Updates and history in one timeline: OIP updates, deadline reminders, the student's history and their own notes */
   function updatesPage(s) {
-    var notes = studentNotes(s), unread = unreadOf(s), idx = 0;
-    var h = pageHead('Updates', 'Messages from the OIP and reminders about your deadlines.' + (unread ? ' ' + plural(unread, 'new update') + ' since you last looked.' : ''));
-    h += '<div class="panel">' + (notes.length ? '<ul class="notes">' + notes.map(function (n) { var isNew = !n.warn && idx++ < unread; return '<li class="' + (n.warn ? 'warn' : '') + '"><time>' + fmt(n.day) + '</time>' + (isNew ? chip('info', 'New') + ' ' : '') + esc(n.text) + '</li>'; }).join('') + '</ul>' : '<p class="muted">No updates yet.</p>') + '</div>';
+    var notes = studentNotes(s), unread = unreadOf(s), idx = 0, hst = stats(s.id), show = S.f.act || 'all', items = [];
+    notes.forEach(function (n) { var isNew = !n.warn && idx++ < unread; items.push({ day: n.day, k: 'msg', ord: 0, warn: n.warn, tag: (n.warn ? chip('warn', 'Deadline') : chip('info', 'Update')) + (isNew ? ' ' + chip('info', 'New') : ''), text: n.text }); });
+    S.log[s.id].filter(function (e) { return e.type !== 'report'; }).forEach(function (e) {
+      var dup = S.notes[s.id].some(function (n) { return n.day === e.day && e.company && n.text.indexOf(e.company) !== -1; });
+      items.push({ day: e.day, k: 'hist', ord: 1, dup: dup, tag: chip(EV[e.type][0], EV[e.type][1]), text: evText(e) });
+    });
+    (S.snotes[s.id] || []).forEach(function (n) { items.push({ day: n.day, k: 'mine', ord: 2, tag: chip('neutral', 'Your note \u00b7 ' + n.company), text: n.text }); });
+    items = items.map(function (x, i) { x.i = i; return x; }).sort(function (a, b) { return (b.day - a.day) || (a.ord - b.ord) || (a.i - b.i); });
+    var shown = items.filter(function (x) { return show === 'all' ? !x.dup : x.k === show; });
+    var h = pageHead('Updates and history', 'Messages from the OIP, deadline reminders and everything that happened with your applications, newest first. The OIP sees your history and notes too.' + (unread ? ' ' + plural(unread, 'new update') + ' since you last looked.' : ''));
+    h += '<p class="muted">So far: ' + plural(hst.offered, 'offer') + ' received, ' + hst.taken + ' taken, ' + hst.declined + ' declined, ' + hst.missed + ' missed, ' + plural(hst.rejected, 'company rejection') + '.</p>';
+    h += '<div class="filters" role="search" aria-label="Filter updates and history">' + selF('act', 'Show', [['all', 'Everything'], ['msg', 'Updates from the OIP'], ['hist', 'History'], ['mine', 'Your notes']]) + '</div>';
+    h += '<div class="panel">' + (shown.length ? '<ul class="notes log" aria-label="Updates and history">' + shown.map(function (x) { return '<li class="' + (x.warn ? 'warn' : '') + '"><time>' + fmtFull(x.day) + '</time><span class="row">' + x.tag + '</span><span>' + esc(x.text) + '</span></li>'; }).join('') + '</ul>' : '<p class="muted">Nothing to show yet.</p>') + '</div>';
     S.seen[s.id] = S.notes[s.id].length;
     return h;
   }
@@ -1124,16 +1209,16 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     var s = student(S.me);
     studentNav(s);
     if (S.offer) return offerPage(S.offer);
-    return { home: homePage, interviews: interviewsPage, pool: poolPage, scope: scopePage, history: historyPage, updates: updatesPage }[S.stab](s);
+    return { home: homePage, interviews: interviewsPage, pool: poolPage, updates: updatesPage }[S.stab](s);
   }
 
   /* ---------- OIP pages ---------- */
   function tile(n, l, alert) { return '<div class="tile' + (alert ? ' alert' : '') + '"><span class="n">' + n + '</span><span class="l">' + l + '</span></div>'; }
   /* clickable summary: opens the matching page with the matching filter */
   var TILE_GO = {
-    searching: { tab: 'students', f: { status: 'searching' } },
-    holding: { tab: 'students', f: { status: 'holding' } },
-    placed: { tab: 'students', f: { status: 'placed' } },
+    searching: { tab: 'students', f: { status: 'look' } },
+    holding: { tab: 'students', f: { status: 'active' } },
+    placed: { tab: 'students', f: { status: 'hired' } },
     open: { tab: 'offers', f: { ostatus: 'open' } },
     expiring: { tab: 'offers', f: { ostatus: 'expiring' } },
     overdue: { tab: 'replies', f: { rstatus: 'overdue' } },
@@ -1158,11 +1243,11 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
   }
   function todoItems() {
     var items = [];
-    oStudents().filter(function (s) { return overCap(s.id); }).forEach(function (s) {
-      items.push({ tone: 'crit', text: '<strong>' + esc(s.name) + '</strong> holds ' + held(s.id).length + ' offers, over the limit of ' + CAP + '. Contact the student.', act: '<button type="button" class="btn small" data-a="openStudent" data-id="' + s.id + '" data-k="td-oc-' + s.id + '">Open student</button>' });
+    oStudents().filter(function (s) { return bstage(s) === 'rej'; }).forEach(function (s) {
+      items.push({ tone: 'crit', text: '<strong>' + esc(s.name) + '</strong>: all applications closed without an offer. Contact the student.', act: abtn('followUp', s.id, 'Mark followed up', 'td-fu-' + s.id) });
     });
     oOffers().filter(function (o) { return o.st === 'interview' && overdue(o); }).sort(function (a, b) { return a.iv - b.iv; }).forEach(function (o) {
-      items.push({ tone: 'crit', text: '<strong>' + esc(o.company) + '</strong> has not replied about ' + esc(student(o.sid).name) + '’s interview · ' + plural(S.day - o.iv, 'day'), act: o.rem.indexOf(S.day) !== -1 ? chip('neutral', 'Reminded today') : abtn('remind', o.id, o.rem.length ? 'Remind again' : 'Remind company', 'td-rm-' + o.id) });
+      items.push({ tone: 'crit', text: '<strong>' + esc(o.company) + '</strong> has not replied about ' + esc(student(o.sid).name) + '\u2019s interview \u00b7 ' + plural(S.day - o.iv, 'day'), act: (o.rem.indexOf(S.day) !== -1 ? chip('neutral', 'Reminded today') : abtn('remind', o.id, o.rem.length ? 'Remind again' : 'Remind company', 'td-rm-' + o.id)) + (o.rem.length ? abtn('noReply', o.id, 'Close: no reply', 'td-nr-' + o.id) : '') });
     });
     oOffers().filter(expiring).sort(function (a, b) { return daysLeft(a) - daysLeft(b); }).forEach(function (o) {
       var d = daysLeft(o);
@@ -1171,9 +1256,9 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     missingReports().forEach(function (o) {
       items.push({ tone: 'warn', text: '<strong>' + esc(o.company) + '</strong>: week ' + weekOf(o) + ' report for ' + esc(student(o.sid).name) + ' not in yet', act: abtn('copyLink', o.id, 'Copy report link', 'td-cl-' + o.id) });
     });
-    oStudents().filter(function (s) { return !placedOffer(s.id) && !active(s.id).length; }).forEach(function (s) {
-      var m = S.offers.filter(function (o) { return o.st === 'open' && oDept(o) === sDept(s) && fitsScope(s, o); }).length;
-      if (m) items.push({ tone: 'info', text: '<strong>' + esc(s.name) + '</strong> is searching, and ' + plural(m, 'open opportunity') + ' match' + (m === 1 ? 'es' : '') + ' their scope', act: abtn('goAssign', s.id, 'Find a match', 'td-ga-' + s.id) });
+    oStudents().filter(function (s) { return !placedOffer(s.id) && !active(s.id).length && !s.followUp; }).forEach(function (s) {
+      var m = S.offers.filter(function (o) { return o.st === 'open' && oDept(o) === sDept(s); }).length;
+      if (m) items.push({ tone: 'info', text: '<strong>' + esc(s.name) + '</strong> is looking, and ' + plural(m, 'opportunity') + ' ' + (m === 1 ? 'is' : 'are') + ' open in their department', act: abtn('goAssign', s.id, 'Find an opportunity', 'td-ga-' + s.id) });
     });
     return items;
   }
@@ -1204,24 +1289,49 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
   function noAccess(title, text) { return pageHead(title, esc(text)) + '<div class="empty"><h3>Nothing to show here</h3><p class="muted">Use the tabs above to go back to your own pages.</p></div>'; }
   function countLine(n, total, word) { return '<p class="muted" role="status">Showing ' + n + ' of ' + total + ' ' + word + '.</p>'; }
   function studentsPage() {
-    var q = queue(), f = S.f, pq = CFG.priorityQueue;
-    var all = oStudents(), list = filteredStudents();
-    var h = pageHead('Students', 'Everyone in the programme, with what they hold and where they are in the queue. Select a name for the full log.', DECIDE ? '<button type="button" class="btn" data-a="remindSoon" data-k="remsoon">Remind students with offers expiring soon</button>' : '');
+    var f = S.f, pq = CFG.priorityQueue;
+    var all = oStudents(), list = filteredStudents(), board = S.sview !== 'table';
+    var tog = '<div class="seg" role="group" aria-label="Layout"><button type="button" data-a="sview" data-v="board" data-k="sv-board" aria-pressed="' + board + '">Board</button><button type="button" data-a="sview" data-v="table" data-k="sv-table" aria-pressed="' + !board + '">Table</button></div>';
+    var h = pageHead('Students', board ? 'Every student by stage. Drag a card to the next column to record what happened, or use its Move to menu.' : 'Everyone in the programme, with their stage and place in the queue. Select a name for the full log.', tog + (DECIDE ? '<button type="button" class="btn" data-a="remindSoon" data-k="remsoon">Remind students with offers expiring soon</button>' : ''));
     h += '<div class="filters" role="search" aria-label="Filter students"><div class="fld"><label for="f-q">Search by name or major</label><input id="f-q" type="search" data-f="q" data-k="f-q" value="' + esc(f.q) + '"></div>';
-    h += selF('status', 'Status', [['all', 'All'], ['searching', 'Searching'], ['holding', 'Interviewing or holding offers'], ['placed', 'Placed']]);
-    h += selF('scope', 'Preferred scope', scopeOpts());
+    h += selF('status', 'Stage', [['all', 'All']].concat(BSTAGES).concat([['active', 'Interviewing, waiting or on hold']]));
     h += selF('hist', 'History', [['all', 'Any'], ['missed', 'Has missed a deadline'], ['declined', 'Has declined an offer'], ['rejected', 'Has company rejections']]);
     h += '<button type="button" class="btn small" data-a="clearF" data-k="clr">Clear filters</button>' + expBtn('exportList', 'Export list (CSV)', 'exp') + '</div>' + countLine(list.length, all.length, 'students');
     if (!list.length) return h + '<div class="empty"><h3>No students match</h3><p class="muted">Change or clear the filters.</p></div>';
+    if (board) return h + studentBoard(list);
     var rows = list.map(function (s) {
       var qi = qPos(s), st = stats(s.id), hist = [];
       if (st.taken) hist.push('Taken ' + st.taken);
       if (st.declined) hist.push('Declined ' + st.declined);
       if (st.missed) hist.push('Missed ' + st.missed);
-      return '<tr>' + td('Student', '<span class="who-cell">' + avatar(s.name) + '<button type="button" class="link" data-a="openStudent" data-id="' + s.id + '" data-k="stu-' + s.id + '" aria-label="View log for ' + esc(s.name) + '">' + esc(s.name) + '</button></span>') + td('Major', esc(s.major) + (myDept() ? '' : '<br>' + deptChip(sDept(s)))) + td('Scope', esc(s.scope.join(', '))) + td('Interviews', String(waiting(s.id).length), 'num') + td('Holding', held(s.id).length + (CAP ? ' of ' + CAP : '') + (overCap(s.id) ? ' ' + chip('crit', 'Over limit') : ''), 'num') + td('Rejections', String(s.rej), 'num') + td('History', hist.length ? esc(hist.join(' · ')) : '<span class="muted">None</span>') + td('Status', statusChip(s)) + (pq ? td('Queue', qi === -1 ? 'Not in queue' : '#' + (qi + 1), 'num') : '') + '</tr>';
+      return '<tr>' + td('Student', '<span class="who-cell">' + avatar(s.name) + '<button type="button" class="link" data-a="openStudent" data-id="' + s.id + '" data-k="stu-' + s.id + '" aria-label="View log for ' + esc(s.name) + '">' + esc(s.name) + '</button></span>') + td('Major', esc(s.major) + (myDept() ? '' : '<br>' + deptChip(sDept(s)))) + td('Stage', statusChip(s)) + td('Applications', CAP ? roundOf(s) + ' of ' + CAP : String(active(s.id).length), 'num') + td('Holding', String(held(s.id).length), 'num') + td('Rejections', String(s.rej), 'num') + td('History', hist.length ? esc(hist.join(' \u00b7 ')) : '<span class="muted">None</span>') + (pq ? td('Queue', qi === -1 ? 'Not in queue' : '#' + (qi + 1), 'num') : '') + '</tr>';
     }).join('');
-    var foot = pq ? 'Queue order: most rejections first. Placed students are not in the queue. Students never see their queue position.' : '';
-    return h + '<div class="tablewrap" tabindex="0" role="region" aria-label="Students table"><table><caption class="sr-only">Students, their offers, history and status. Select a name to see the full log.</caption><thead><tr><th>Student</th><th>Major' + (myDept() ? '' : ' and department') + '</th><th>Preferred scope</th><th class="num">Interviews</th><th class="num">Holding</th><th class="num">Rejections</th><th>History</th><th>Status</th>' + (pq ? '<th class="num">Queue</th>' : '') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' + (foot ? '<p class="muted">' + foot + '</p>' : '');
+    var foot = pq ? 'Queue order: most rejections first, within each department. Placed students are not in the queue. Students never see their queue position.' : '';
+    return h + '<div class="tablewrap" tabindex="0" role="region" aria-label="Students table"><table><caption class="sr-only">Students, their stage, applications and history. Select a name to see the full log.</caption><thead><tr><th>Student</th><th>Major' + (myDept() ? '' : ' and department') + '</th><th>Stage</th><th class="num">Applications</th><th class="num">Holding</th><th class="num">Rejections</th><th>History</th>' + (pq ? '<th class="num">Queue</th>' : '') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' + (foot ? '<p class="muted">' + foot + '</p>' : '');
+  }
+  function bmovePanel() {
+    var m = S.bmove; if (!m) return '';
+    var s = student(m.sid), def = BMOVES[m.from + '>' + m.to], opts = def.pick ? def.pick(s) : [];
+    var h = '<div class="confirm" role="group" aria-labelledby="bm-h"><p id="bm-h"><strong>' + esc(s.name) + ': ' + bname(m.from) + ' \u2192 ' + bname(m.to) + '</strong> ' + esc(def.verb) + '.</p>';
+    if (opts.length) h += '<fieldset class="bm-opts"><legend>' + (opts.length > 1 ? 'Which application?' : 'Application') + '</legend>' + opts.map(function (o, i) { return '<label><input type="radio" name="bm-app" value="' + o.id + '"' + (i === 0 ? ' checked' : '') + '> ' + esc(o.company) + ' <span class="muted">' + esc(o.role) + '</span></label>'; }).join('') + '</fieldset>';
+    return h + '<div class="actions"><button type="button" class="btn primary" data-a="bmoveDo" data-k="bm-yes">Confirm</button><button type="button" class="btn" data-a="bmoveCancel" data-k="bm-no">Cancel</button></div><p class="muted">You can undo it straight after.</p></div>';
+  }
+  function studentBoard(list) {
+    return bmovePanel() + '<div class="board sboard">' + BSTAGES.map(function (c) {
+      var items = list.filter(function (s) { return bstage(s) === c[0]; });
+      return '<section class="col" data-col="' + c[0] + '" aria-labelledby="sc-h-' + c[0] + '"><div class="col-h"><h2 id="sc-h-' + c[0] + '">' + c[1] + '</h2><span class="badge">' + items.length + '</span></div><p class="col-d muted">' + BDESC[c[0]] + '</p>' + (items.length ? items.map(scard).join('') : '<p class="muted col-empty">None right now.</p>') + '</section>';
+    }).join('') + '</div><p class="muted">Each move asks you to confirm, and you can undo it. A red edge means a company reply is overdue or the student needs a follow-up. An orange edge means a decision deadline is close.</p>';
+  }
+  function scard(s) {
+    var k = bstage(s), sub = '', flag = '', chips = '';
+    if (k === 'int' || k === 'wait') { var w = waiting(s.id); sub = w.map(function (o) { return o.company; }).join(', '); if (w.some(overdue)) flag = ' late'; }
+    else if (k === 'hold') { var hs = held(s.id).slice().sort(function (a, b) { return a.at - b.at; }); sub = hs.map(function (o) { return o.company; }).join(', '); if (hs.some(expiring)) flag = ' urgent'; if (DECIDE) chips += deadlineChip(hs[0]); }
+    else if (k === 'hired') { var po = placedOffer(s.id); sub = po.company + (po.external ? ' (outside the university)' : ''); }
+    else if (k === 'rej') { sub = 'Contact the student'; flag = ' late'; }
+    else sub = 'No open applications';
+    if (k !== 'hired' && CAP) chips += chip('neutral', roundOf(s) + ' of ' + CAP + ' used');
+    if (!myDept()) chips += deptChip(sDept(s));
+    return '<article class="bcard scard' + flag + '" draggable="true" data-sid="' + s.id + '" aria-label="' + esc(s.name) + ', ' + bname(k) + '"><button type="button" class="link bc-stu" data-a="openStudent" data-id="' + s.id + '" data-k="sc-' + s.id + '">' + avatar(s.name) + esc(s.name) + '</button><span class="bc-note">' + esc(sub) + '</span>' + (chips ? '<div class="row">' + chips + '</div>' : '') + '<label class="sr-only" for="mv-' + s.id + '">Move ' + esc(s.name) + ' to</label><select id="mv-' + s.id + '" data-mv="' + s.id + '" data-k="mv-' + s.id + '"><option value="">Move to\u2026</option>' + BSTAGES.filter(function (x) { return x[0] !== k; }).map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select></article>';
   }
   function reportsPanel(sid, po) {
     var wk = weekOf(po), cur = reportFor(sid, wk), rs = S.reports[sid] || [];
@@ -1238,7 +1348,7 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
   function mini(n, l, alert) { return '<span class="mini' + (alert ? ' alert' : '') + '"><b>' + n + '</b>' + esc(l) + '</span>'; }
   function nextActionFor(s) {
     var po = placedOffer(s.id);
-    if (!po && overCap(s.id)) return { text: 'Holds ' + held(s.id).length + ' offers, over the limit of ' + CAP + '. Contact the student about which offer to release.', btn: chip('crit', 'Over limit') };
+    if (!po && bstage(s) === 'rej') return { text: 'All applications closed without an offer. Contact the student, then mark them as followed up.', btn: abtn('followUp', s.id, 'Mark followed up', 'na-fu', true) };
     var ex = held(s.id).filter(expiring).sort(function (a, b) { return daysLeft(a) - daysLeft(b); })[0];
     if (ex && !po) { var d = daysLeft(ex); return { text: 'Their offer from ' + ex.company + ' expires ' + (d === 0 ? 'today' : 'in ' + plural(d, 'day')) + '.', btn: remindedToday(ex) ? chip('neutral', 'Reminded today') : abtn('remindStudent', ex.id, 'Send reminder', 'na-rs', true) }; }
     var od = waiting(s.id).filter(overdue)[0];
@@ -1246,8 +1356,8 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     if (po && active(s.id).length) return { text: 'Placed, but still has ' + plural(active(s.id).length, 'opportunity') + ' assigned. Return them to the pool under Opportunities.', btn: '' };
     if (po && !reportFor(s.id, weekOf(po))) return { text: 'The week ' + weekOf(po) + ' report from ' + po.company + ' is not in yet.', btn: abtn('copyLink', po.id, 'Copy report link', 'na-cl', true) };
     if (!po && !active(s.id).length) {
-      var m = S.offers.filter(function (o) { return o.st === 'open' && oDept(o) === sDept(s) && fitsScope(s, o); }).length;
-      return m ? { text: 'Searching. ' + plural(m, 'open opportunity') + ' match' + (m === 1 ? 'es' : '') + ' their scope.', btn: abtn('goAssign', s.id, 'Find a match', 'na-ga', true) } : { text: 'Searching. No open opportunity matches their scope yet.', btn: '' };
+      var m = S.offers.filter(function (o) { return o.st === 'open' && oDept(o) === sDept(s); }).length;
+      return m ? { text: 'Looking. ' + plural(m, 'opportunity') + ' ' + (m === 1 ? 'is' : 'are') + ' open in their department.', btn: abtn('goAssign', s.id, 'Find an opportunity', 'na-ga', true) } : { text: 'Looking. No open opportunity in their department yet.', btn: '' };
     }
     return { text: 'Nothing to do right now.', btn: '' };
   }
@@ -1257,7 +1367,7 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     var h = '<div class="row" style="justify-content:flex-end">' + expBtn('exportLog', 'Export this student’s log (CSV)', 'explog') + '</div>';
     /* summary card: who they are, where they stand, and the one thing to do next */
     var na = nextActionFor(s);
-    h += '<section class="panel" aria-labelledby="sd-name"><div class="sum-top">' + avatar(s.name, false, true) + '<div class="sum-txt"><span class="kicker">Student</span><h1 id="sd-name">' + esc(s.name) + '</h1><p class="muted">' + esc(s.major) + ' · Preferred scope: ' + esc(s.scope.join(', ')) + '</p></div><div class="row">' + statusChip(s) + (CFG.priorityQueue ? chip('neutral', qi === -1 ? 'Not in queue' : 'Queue #' + (qi + 1)) : '') + '</div></div>';
+    h += '<section class="panel" aria-labelledby="sd-name"><div class="sum-top">' + avatar(s.name, false, true) + '<div class="sum-txt"><span class="kicker">Student</span><h1 id="sd-name">' + esc(s.name) + '</h1><p class="muted">' + esc(s.major) + (CAP ? ' · ' + roundOf(s) + ' of ' + CAP + ' applications in use' : '') + '</p></div><div class="row">' + statusChip(s) + (CFG.priorityQueue ? chip('neutral', qi === -1 ? 'Not in queue' : 'Queue #' + (qi + 1)) : '') + '</div></div>';
     h += '<div class="next-row"><div><span class="k">Next action</span><span>' + esc(na.text) + '</span></div>' + na.btn + '</div>';
     h += '<div class="minis" aria-label="History in numbers">' + mini(st.offered, 'company offers') + mini(st.taken, 'taken') + mini(st.declined, 'declined') + mini(st.missed, 'missed', st.missed > 0) + mini(st.rejected, 'rejected by companies') + '</div></section>';
     if (!po) h += S.extFor === sid ? extForm(s) : '<div class="row" style="justify-content:flex-end"><button type="button" class="btn small" data-a="extOpen" data-id="' + sid + '" data-k="ext-open">Record outside placement</button></div>';
@@ -1266,8 +1376,10 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     if (po && (hs.length || ws.length)) h += '<p class="muted">This student is placed but still has ' + plural(hs.length + ws.length, 'opportunity') + ' assigned. Return them to the pool under Opportunities.</p>';
     if (!po && hs.length) h += hs.map(function (o) { var last = S.log[sid].filter(function (e) { return e.type === 'reminder' && e.company === o.company; })[0]; return '<div class="row"><strong>' + esc(o.company) + '</strong><span class="muted">' + esc(o.role) + '</span>' + deadlineChip(o) + (DECIDE ? '<button type="button" class="btn small" data-a="remindStudent" data-id="' + o.id + '" data-k="rs-' + o.id + '">Send reminder</button>' + (last ? '<span class="muted">Last reminder ' + fmt(last.day) + '</span>' : '') : '') + '</div>'; }).join('');
     else if (!po && !ws.length) h += '<p class="muted">No opportunities in progress at the moment.</p>';
-    if (!po && ws.length) h += '<h3>Waiting for a company reply</h3>' + ws.map(function (i) { var w = S.day - i.iv; return '<div class="row"><strong>' + esc(i.company) + '</strong><span class="muted">' + esc(i.role) + '</span>' + chip(overdue(i) ? 'crit' : 'info', plural(w, 'day') + ' waiting') + '</div>'; }).join('');
+    if (!po && ws.length) h += '<h3>Waiting for a company reply</h3>' + ws.map(function (i) { var w = S.day - i.iv; return '<div class="row"><strong>' + esc(i.company) + '</strong><span class="muted">' + esc(i.role) + '</span>' + chip(overdue(i) ? 'crit' : 'info', plural(w, 'day') + ' waiting') + (i.ivDone != null ? chip('neutral', 'Interview done') : abtn('ivDone', i.id, 'Interview done', 'sd-iv-' + i.id)) + '</div>'; }).join('');
     h += '</div>';
+    var sn = S.snotes[sid] || [];
+    if (sn.length) h += '<div class="panel"><h2>Student\u2019s notes</h2><p class="muted">Written by the student about their applications and interviews.</p><ul class="notes">' + sn.map(function (n) { return '<li><time>' + fmtFull(n.day) + ' \u00b7 ' + esc(n.company) + '</time>' + esc(n.text) + '</li>'; }).join('') + '</ul></div>';
     if (po) h += reportsPanel(sid, po);
     var items = S.log[sid].filter(function (e) { return S.f.lt === 'all' || e.type === S.f.lt || (S.f.lt === 'declined' && e.type === 'passed'); });
     h += '<div class="grid-2"><div class="panel"><div class="row" style="justify-content:space-between"><h2>Activity log</h2>' + selF('lt', 'Show', [['all', 'Everything'], ['taken', 'Taken'], ['declined', 'Declined'], ['missed', 'Missed'], ['rejected', 'Rejected by companies'], ['offered', 'Company offers'], ['assigned', 'Matched'], ['reminder', 'Reminders'], ['returned', 'Returned by the OIP'], ['report', 'Weekly company reports']]) + '</div>';
@@ -1286,14 +1398,14 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     h += '<p class="muted">For offers the OIP received from a company by phone, email or visit. Companies cannot post here themselves. New openings go straight into the open pool.</p>';
     if (S.lastAdded) {
       var la = S.lastAdded;
-      h += '<div class="success" role="group" aria-label="Opportunity added" tabindex="-1" data-k="ad-done"><strong>Added ' + esc(plural(la.n, 'opening')) + ' at ' + esc(la.company) + '</strong><span>' + esc(la.role) + ' · ' + esc(la.scope) + '. It is now in the open pool, and students in that scope can see it. Next, assign it to a student.</span><div class="actions"><button type="button" class="btn small" data-a="tileGo" data-go="open" data-k="ad-see">See open opportunities</button></div></div>';
+      h += '<div class="success" role="group" aria-label="Opportunity added" tabindex="-1" data-k="ad-done"><strong>Added ' + esc(plural(la.n, 'opening')) + ' at ' + esc(la.company) + '</strong><span>' + esc(la.role) + ' · ' + esc(la.scope) + '. It is now in the open pool, and students in that department can see it and apply. Next, assign it to a student.</span><div class="actions"><button type="button" class="btn small" data-a="tileGo" data-go="open" data-k="ad-see">See open opportunities</button></div></div>';
     }
     if (S.err) h += '<p class="err" role="alert">' + esc(S.err) + '</p>';
     h += '<div class="form">';
     h += '<div class="fld full"><label for="ad-company">Company name <span class="req" aria-hidden="true">*</span></label><input id="ad-company" type="text" data-d="company" data-k="ad-company" autocomplete="off" maxlength="80" required value="' + esc(d.company || '') + '"></div>';
     h += '<div class="fld full"><label for="ad-role">Role <span class="req" aria-hidden="true">*</span></label><input id="ad-role" type="text" data-d="role" data-k="ad-role" autocomplete="off" maxlength="80" required value="' + esc(d.role || '') + '"></div>';
     if (!myDept()) h += '<div class="fld full"><label for="ad-dept">Department <span class="req" aria-hidden="true">*</span></label><select id="ad-dept" data-d="dept" data-k="ad-dept" required><option value="">Choose a department</option>' + DEPT_KEYS.map(function (k) { return '<option value="' + k + '"' + (d.dept === k ? ' selected' : '') + '>' + esc(DEPTS[k].name) + '</option>'; }).join('') + '</select></div>';
-    h += '<div class="fld full"><label for="ad-scope">Field(s) from the job description <span class="req" aria-hidden="true">*</span></label><input id="ad-scope" type="text" list="ad-fields" data-d="scope" data-k="ad-scope" autocomplete="off" maxlength="80" placeholder="For example: Backend, Cloud" value="' + esc(d.scope || '') + '"><datalist id="ad-fields">' + fieldsFor(myDept() || d.dept || null).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist><span class="muted" style="font-size:0.82rem">Type one or more, separated by commas. Students whose preferred scope includes one of these are matched first.</span></div>';
+    h += '<div class="fld full"><label for="ad-scope">Field(s) from the job description <span class="req" aria-hidden="true">*</span></label><input id="ad-scope" type="text" list="ad-fields" data-d="scope" data-k="ad-scope" autocomplete="off" maxlength="80" placeholder="For example: Backend, Cloud" value="' + esc(d.scope || '') + '"><datalist id="ad-fields">' + fieldsFor(myDept() || d.dept || null).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist><span class="muted" style="font-size:0.82rem">Type one or more, separated by commas. Students can filter open opportunities by these fields.</span></div>';
     h += '<div class="fld"><label for="ad-openings">Number of openings <span class="req" aria-hidden="true">*</span></label><input id="ad-openings" type="number" min="1" max="20" step="1" inputmode="numeric" data-d="openings" data-k="ad-openings" value="' + esc(d.openings || '1') + '"></div>';
     h += '<div class="fld full"><label for="ad-jd">Job description link</label><input id="ad-jd" type="url" data-d="jd" data-k="ad-jd" autocomplete="off" placeholder="https://company.com/careers/role" value="' + esc(d.jd || '') + '"></div>';
     h += '<div class="fld full"><label for="ad-apply">Application link (students see it after they apply)</label><input id="ad-apply" type="url" data-d="apply" data-k="ad-apply" autocomplete="off" placeholder="https://company.com/careers/apply" value="' + esc(d.apply || '') + '"></div>';
@@ -1347,7 +1459,7 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
       }
       return '<tr>' + td('Company', '<span class="who-cell">' + avatar(o.company, true) + '<span><strong>' + offerLink(o) + '</strong><br><span class="muted">' + esc(o.role) + '</span>' + (o.notes ? '<br><span class="muted">Note: ' + esc(o.notes) + '</span>' : '') + '</span></span>') + td('Scope', esc(o.scope) + (myDept() ? '' : '<br>' + deptChip(oDept(o)))) + td('Status', stat) + td('Action', act || '<span class="muted">None</span>') + '</tr>';
     }).join('');
-    var foot = 'The Assign list shows the queue first, then any other student in the same department. Placed students are not listed. Interviews have no limit; a student can hold up to ' + CAP + ' accepted offers. An assigned opportunity moves to Company replies.' + (DECIDE ? ' The ' + DECIDE + '-day clock starts only when the company accepts the student.' : '');
+    var foot = 'The Assign list follows the department\u2019s queue (most rejections first). Students who already have ' + CAP + ' open applications are not listed. An assigned opportunity moves to Company replies.' + (DECIDE ? ' The ' + DECIDE + '-day clock starts only when the company accepts the student.' : '');
     return h + '<div class="tablewrap" tabindex="0" role="region" aria-label="Opportunities table"><table><caption class="sr-only">Opportunities and their status</caption><thead><tr><th>Company and role</th><th>Scope</th><th>Status</th><th>Action</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="muted">' + foot + '</p>';
   }
   /* pipeline board: one column per stage, in the order an opportunity moves */
@@ -1393,7 +1505,7 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     if (!list.length) return h + '<div class="empty"><h3>No interviews match</h3><p class="muted">Change or clear the filter.</p></div>';
     var rows = list.map(function (i) {
       var w = S.day - i.iv, od = overdue(i);
-      return '<tr>' + td('Student', '<span class="who-cell">' + avatar(student(i.sid).name) + '<strong>' + esc(student(i.sid).name) + '</strong></span>') + td('Company', esc(i.company) + '<br><span class="muted">' + esc(i.role) + '</span>') + td('Matched', fmt(i.iv)) + td('Waiting', plural(w, 'day'), 'num') + '<td data-label="Status">' + (od ? chip('crit', 'Overdue') : chip('info', 'Waiting')) + (i.rem.length ? '<br><span class="muted">Reminded ' + plural(i.rem.length, 'time') + ', last ' + fmt(i.rem[i.rem.length - 1]) + '</span>' : '') + '</td><td data-label="Answer"><div class="actions"><button class="btn small primary" data-a="logOffer" data-id="' + i.id + '" data-k="lo-' + i.id + '">Company accepted</button><button class="btn small" data-a="logReject" data-id="' + i.id + '" data-k="lr-' + i.id + '">Company rejected</button>' + (REPLY ? '<button class="btn small" data-a="remind" data-id="' + i.id + '" data-k="rm-' + i.id + '">' + (i.rem.length ? 'Remind again' : 'Remind company') + '</button>' : '') + '</div></td></tr>';
+      return '<tr>' + td('Student', '<span class="who-cell">' + avatar(student(i.sid).name) + '<strong>' + esc(student(i.sid).name) + '</strong></span>') + td('Company', esc(i.company) + '<br><span class="muted">' + esc(i.role) + '</span>') + td('Matched', fmt(i.iv)) + td('Waiting', plural(w, 'day'), 'num') + '<td data-label="Status">' + (od ? chip('crit', 'Overdue') : chip('info', 'Waiting')) + (i.rem.length ? '<br><span class="muted">Reminded ' + plural(i.rem.length, 'time') + ', last ' + fmt(i.rem[i.rem.length - 1]) + '</span>' : '') + '</td><td data-label="Answer"><div class="actions"><button class="btn small primary" data-a="logOffer" data-id="' + i.id + '" data-k="lo-' + i.id + '">Company accepted</button><button class="btn small" data-a="logReject" data-id="' + i.id + '" data-k="lr-' + i.id + '">Company rejected</button>' + (REPLY ? '<button class="btn small" data-a="remind" data-id="' + i.id + '" data-k="rm-' + i.id + '">' + (i.rem.length ? 'Remind again' : 'Remind company') + '</button>' : '') + (od && i.rem.length ? '<button class="btn small" data-a="noReply" data-id="' + i.id + '" data-k="nr-' + i.id + '">Close: no reply</button>' : '') + '</div></td></tr>';
     }).join('');
     var foot = (DECIDE ? 'When a company accepts, the student’s ' + DECIDE + '-day decision window starts.' : '') + (CFG.priorityQueue ? ' A rejection moves the student up the queue and returns the opportunity to the pool.' : ' A rejection returns the opportunity to the pool.');
     return h + '<div class="tablewrap" tabindex="0" role="region" aria-label="Company replies table"><table><caption class="sr-only">Interviews waiting for a company reply</caption><thead><tr><th>Student</th><th>Company and role</th><th>Matched</th><th class="num">Waiting</th><th>Status</th><th>Record the company’s answer</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="muted">' + foot + '</p>';
@@ -1424,10 +1536,10 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
       var rp = '<button class="btn small" data-a="returnPool" data-id="' + o.id + '" data-k="rp-' + o.id + '">Return to pool</button>';
       if (o.st === 'open') {
         var el = assignCandidates(o).all;
-        right += el.length ? '<div class="fld">' + assignSelect(o, true) + '</div><div class="actions"><button class="btn small primary" data-a="assign" data-id="' + o.id + '" data-k="as-' + o.id + '">Assign</button></div><p class="muted">The queue is listed first. You can also pick any other student in this department who is not placed.</p>' : '<p class="muted">No eligible student right now.</p>';
+        right += el.length ? '<div class="fld">' + assignSelect(o, true) + '</div><div class="actions"><button class="btn small primary" data-a="assign" data-id="' + o.id + '" data-k="as-' + o.id + '">Assign</button></div><p class="muted">Listed in queue order (most rejections first). Students who are placed or already have ' + CAP + ' open applications are not listed.</p>' : '<p class="muted">No eligible student right now.</p>';
       } else if (o.st === 'interview') {
         var late = overdue(o);
-        right += '<div class="row">' + chip(late ? 'crit' : 'info', (late ? 'Overdue · ' : 'Waiting ') + plural(S.day - o.iv, 'day')) + '</div><div class="actions"><button class="btn small primary" data-a="logOffer" data-id="' + o.id + '" data-k="lo-' + o.id + '">Company accepted</button><button class="btn small" data-a="logReject" data-id="' + o.id + '" data-k="lr-' + o.id + '">Company rejected</button>' + (REPLY ? (o.rem.indexOf(S.day) !== -1 ? chip('neutral', 'Reminded today') : '<button class="btn small" data-a="remind" data-id="' + o.id + '" data-k="rm-' + o.id + '">Remind company</button>') : '') + rp + '</div>';
+        right += '<div class="row">' + chip(late ? 'crit' : 'info', (late ? 'Overdue · ' : 'Waiting ') + plural(S.day - o.iv, 'day')) + '</div><div class="actions"><button class="btn small primary" data-a="logOffer" data-id="' + o.id + '" data-k="lo-' + o.id + '">Company accepted</button><button class="btn small" data-a="logReject" data-id="' + o.id + '" data-k="lr-' + o.id + '">Company rejected</button>' + (REPLY ? (o.rem.indexOf(S.day) !== -1 ? chip('neutral', 'Reminded today') : '<button class="btn small" data-a="remind" data-id="' + o.id + '" data-k="rm-' + o.id + '">Remind company</button>') : '') + (o.ivDone == null ? abtn('ivDone', o.id, 'Interview done', 'ivd-' + o.id) : chip('neutral', 'Interview done ' + fmt(o.ivDone))) + (late && o.rem.length ? abtn('noReply', o.id, 'Close: no reply', 'nr-' + o.id) : '') + rp + '</div>';
       } else if (o.st === 'held') {
         right += '<div class="row">' + deadlineChip(o) + '</div><div class="actions">' + (DECIDE ? (remindedToday(o) ? chip('neutral', 'Reminded today') : '<button class="btn small" data-a="remindStudent" data-id="' + o.id + '" data-k="rs-' + o.id + '">Remind student</button>') : '') + rp + '</div>';
       } else {
@@ -1435,6 +1547,7 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
         right += '<div class="row">' + (reportFor(o.sid, wk) ? chip('ok', 'Week ' + wk + ' report received') : chip('warn', 'Week ' + wk + ' report not in yet')) + '</div><div class="actions">' + abtn('copyLink', o.id, 'Copy report link', 'od-cl') + abtn('openReport', o.id, 'Open company screen (demo)', 'od-or') + '</div>';
       }
       right += '</section>';
+      if (o.sid) right += snotesPanel(o, false);
     } else {
       var me = student(S.me);
       right = '<section class="stack" aria-label="Your status">';
@@ -1442,7 +1555,6 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
       else if (o.st === 'interview') right += waitCard(o);
       else if (o.st === 'accepted') right += '<div class="success"><strong>You are placed here</strong><span>Since ' + fmtFull(o.pd) + '.</span></div>';
       else {
-        var m = fitsScope(me, o);
         var mine2 = appsFor(o.id).filter(function (x) { return x.sid === me.id; })[0];
         if (mine2 || hasApplied(me.id, o.id)) {
           right += '<div class="panel"><div class="success"><strong>You applied</strong><span>' + (mine2 ? 'Applied ' + fmt(mine2.added) + ' \u00b7 ' + STAGE[mine2.st][1] : 'This application is closed.') + '</span></div>';
@@ -1451,12 +1563,15 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
           right += '</div>';
         } else if (placedOffer(me.id)) {
           right += '<div class="panel"><h2>Your status</h2><p class="muted">You are already placed, so you can\u2019t apply to more opportunities.</p></div>';
+        } else if (!canTake(me)) {
+          right += '<div class="panel"><h2>Apply</h2><p class="muted">You have used all ' + CAP + ' applications. You can apply again once all of them are closed.</p></div>';
         } else {
-          right += '<div class="panel"><h2>Apply</h2><div class="row">' + (!m ? chip('neutral', 'Outside your scope') : chip('ok', 'In your scope')) + '</div><p class="muted">Read the details and job description first. You can apply to as many opportunities as you like, and several students can apply to the same one. The company decides who it accepts' + (CAP ? '; you can hold up to ' + CAP + ' accepted offers at a time' : '') + '.</p>';
+          right += '<div class="panel"><h2>Apply</h2><p class="muted">Read the details and job description first. You can have up to ' + CAP + ' applications open at a time (' + roundOf(me) + ' in use). Several students can apply to the same opportunity, and the company decides who it accepts.</p>';
           if (o.apply) right += '<div class="empty" style="padding:12px"><p class="muted">The company\u2019s application link appears after you apply.</p></div>';
           right += '<div class="actions"><button type="button" class="btn primary" data-a="apply" data-id="' + o.id + '" data-k="apply-' + o.id + '">Apply</button></div></div>';
         }
       }
+      if (o.sid === me.id && o.st !== 'open') right += snotesPanel(o, true);
       right += '</section>';
     }
     var hist = [];
@@ -1468,6 +1583,13 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     var hh = '<section class="panel" aria-labelledby="od-hist"><h2 id="od-hist">History of this opportunity</h2>' + (hist.length ? '<ul class="notes log timeline">' + hist.map(function (x) { return '<li><time>' + fmtFull(x.e.day) + '</time><span class="row">' + chip(EV[x.e.type][0], EV[x.e.type][1]) + '</span><span>' + (isOip ? '<strong>' + esc(x.s.name) + ':</strong> ' : '') + esc(evText(x.e)) + '</span></li>'; }).join('') + '</ul>' : '<p class="muted">No activity yet. It is waiting in the open pool.</p>') + '</section>';
     /* the opportunity's history is for OIP staff only (coordinators and the manager), never students */
     return h + '<div class="od-grid">' + left + right + '</div>' + (isOip ? hh : '');
+  }
+  function snotesPanel(o, mine) {
+    var ns = (S.snotes[o.sid] || []).filter(function (n) { return n.oid === o.id; });
+    var h = '<section class="panel" aria-labelledby="sn-h-' + o.id + '"><h2 id="sn-h-' + o.id + '">' + (mine ? 'Your notes' : 'Student\u2019s notes') + '</h2><p class="muted">' + (mine ? 'Keep track of how this application is going, for example what happened in the interview. Your coordinator and the OIP can read these notes.' : 'Written by ' + esc(student(o.sid).name) + ' about this application. Only the student can add notes.') + '</p>';
+    if (mine) h += '<div class="fld"><label for="snote-' + o.id + '">Add a note</label><textarea id="snote-' + o.id + '" data-k="snote-' + o.id + '" maxlength="500" placeholder="For example: second interview on Sunday, they asked about SQL"></textarea></div><div class="actions"><button type="button" class="btn small primary" data-a="addSNote" data-id="' + o.id + '" data-k="sn-add-' + o.id + '">Save note</button></div>';
+    h += ns.length ? '<ul class="notes">' + ns.map(function (n) { return '<li><time>' + fmtFull(n.day) + '</time>' + esc(n.text) + '</li>'; }).join('') + '</ul>' : '<p class="muted">No notes yet.</p>';
+    return h + '</section>';
   }
   function oipPage() {
     if (!OIP_NAV.some(function (t) { return t[0] === S.tab; })) S.tab = 'overview';
@@ -1512,10 +1634,9 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
   function filteredStudents() {
     var f = S.f, term = f.q.trim().toLowerCase();
     return oStudents().slice().sort(function (a, b) { return CFG.priorityQueue ? ((b.rej - a.rej) || a.name.localeCompare(b.name)) : a.name.localeCompare(b.name); }).filter(function (s) {
-      var st = stats(s.id), state = placedOffer(s.id) ? 'placed' : (active(s.id).length ? 'holding' : 'searching');
+      var st = stats(s.id), state = bstage(s);
       if (term && (s.name + ' ' + s.major).toLowerCase().indexOf(term) === -1) return false;
-      if (f.status !== 'all' && state !== f.status) return false;
-      if (f.scope !== 'all' && s.scope.map(lc).indexOf(lc(f.scope)) === -1) return false;
+      if (f.status !== 'all' && (f.status === 'active' ? ['int', 'wait', 'hold'].indexOf(state) === -1 : state !== f.status)) return false;
       if (f.hist === 'missed' && !st.missed) return false;
       if (f.hist === 'declined' && !st.declined) return false;
       if (f.hist === 'rejected' && !st.rejected) return false;
@@ -1523,10 +1644,10 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     });
   }
   function studentsCsv() {
-    var q = queue(), rows = [['Student', 'Major', 'Preferred scope', 'In progress', 'Status', 'Queue position', 'Offers received', 'Taken', 'Declined', 'Missed', 'Rejected by companies']];
+    var rows = [['Student', 'Major', 'Stage', 'Applications in use', 'Queue position', 'Offers received', 'Taken', 'Declined', 'Missed', 'Rejected by companies']];
     filteredStudents().forEach(function (s) {
-      var st = stats(s.id), qi = qPos(s), state = placedOffer(s.id) ? 'Placed' : (held(s.id).length ? 'Holding offers' : (waiting(s.id).length ? 'Interviewing' : 'Searching'));
-      rows.push([s.name, s.major, s.scope.join('; '), active(s.id).length, state, !CFG.priorityQueue ? '' : (qi === -1 ? 'Not in queue' : qi + 1), st.offered, st.taken, st.declined, st.missed, st.rejected]);
+      var st = stats(s.id), qi = qPos(s);
+      rows.push([s.name, s.major, bname(bstage(s)), roundOf(s), !CFG.priorityQueue ? '' : (qi === -1 ? 'Not in queue' : qi + 1), st.offered, st.taken, st.declined, st.missed, st.rejected]);
     });
     return csv(rows);
   }
@@ -1575,7 +1696,7 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
 
   /* ---------- shell ---------- */
   var LOGO = '<svg class="logo" viewBox="0 0 160 124" role="img" aria-label="Track My Place logo"><path class="cap-base" d="M26 66V96C26 112 118 112 118 96V66L72 86Z"/><polygon class="cap-top" points="72,6 144,40 72,74 0,40"/><path d="M130 46V92" stroke="#F5A623" stroke-width="5" stroke-linecap="round"/><circle cx="130" cy="100" r="11" fill="#F5A623"/><path class="tick" d="M125 100L129 104L136 95" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function brand(sub, proto) { return '<div class="brand">' + LOGO + '<div class="txt"><span class="name">Track My <span class="p2">Place</span></span><small>' + sub + '</small>' + (proto ? '<span class="proto-line">Prototype V2 · demo data, not an official HTU system</span>' : '') + '</div></div>'; }
+  function brand(sub, proto) { return '<div class="brand">' + LOGO + '<div class="txt"><span class="name">Track My <span class="p2">Place</span></span><small>' + sub + '</small>' + (proto ? '<span class="proto-line">Prototype V3 · demo data, not an official HTU system</span>' : '') + '</div></div>'; }
   function themeIconBtn() { var d = isDark(); return '<button type="button" class="btn icon" data-a="theme" data-k="theme" aria-label="Switch to ' + (d ? 'light' : 'dark') + ' mode" title="Switch to ' + (d ? 'light' : 'dark') + ' mode">' + icon(d ? 'sun' : 'moon') + '</button>'; }
   /* sidebar search: jump straight to any student or company */
   function globalSearch() {
@@ -1656,6 +1777,7 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
   });
   app.addEventListener('change', function (e) {
     if (saveDraft(e.target)) return;
+    if (e.target.dataset.mv) { if (e.target.value) { var mk = e.target.dataset.k; askMove(Number(e.target.dataset.mv), e.target.value); render(S.focus ? null : mk); } return; }
     if (e.target.id === 'demoAs') { var v = e.target.value; if (v.indexOf('oip') === 0) signIn('oip', null, v.split(':')[1] || null); else signIn('student', Number(v)); S.focus = null; render('demoAs'); }
     else if (e.target.dataset.f && e.target.type !== 'search') { S.f[e.target.dataset.f] = e.target.value; render(e.target.dataset.k); }
   });
@@ -1688,6 +1810,27 @@ legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 6px; }
     if (e.key !== 'Escape') return;
     if (S.drawer) { closeDrawer(); render(); }
     else if (S.confirm) { S.focus = 'ask-' + S.confirm.id; S.confirm = null; render(); }
+    else if (S.bmove) { S.focus = 'sc-' + S.bmove.sid; S.bmove = null; render(); }
+  });
+  /* student board drag and drop: dropping a card asks the OIP to confirm the step it records */
+  var dragSid = null;
+  app.addEventListener('dragstart', function (e) {
+    var c = e.target.closest && e.target.closest('.scard'); if (!c) return;
+    dragSid = Number(c.dataset.sid); c.classList.add('dragging');
+    try { e.dataTransfer.setData('text/plain', String(dragSid)); e.dataTransfer.effectAllowed = 'move'; } catch (x) {}
+  });
+  app.addEventListener('dragend', function () { dragSid = null; app.querySelectorAll('.dragging, .col.over').forEach(function (c) { c.classList.remove('dragging'); c.classList.remove('over'); }); });
+  app.addEventListener('dragover', function (e) {
+    var col = e.target.closest && e.target.closest('.sboard .col'); if (!col || dragSid == null) return;
+    e.preventDefault();
+    app.querySelectorAll('.col.over').forEach(function (c) { if (c !== col) c.classList.remove('over'); });
+    col.classList.add('over');
+  });
+  app.addEventListener('drop', function (e) {
+    var col = e.target.closest && e.target.closest('.sboard .col'); if (!col || dragSid == null) return;
+    e.preventDefault();
+    var sid = dragSid; dragSid = null;
+    askMove(sid, col.dataset.col); render();
   });
   window.addEventListener('hashchange', function () {
     var r = route();

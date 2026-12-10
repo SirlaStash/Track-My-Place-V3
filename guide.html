@@ -95,7 +95,7 @@ th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; colo
 footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--line); padding-top: 16px; }
 </style>
 
-<div class="banner"><span>Prototype V2 guide. Demo data and fictional companies. Not an official HTU system.</span></div>
+<div class="banner"><span>Prototype V3 guide. Demo data and fictional companies. Not an official HTU system.</span></div>
 <div class="wrap">
   <header>
     <span class="kicker">Track My Place · How-to guide</span>
@@ -114,7 +114,7 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--li
 
     <ol class="steps">
       <li><div><h3>Open the Add opportunity panel</h3><p>Sign in as <span class="ui">OIP staff</span> and choose your department (or use a coordinator demo account), then open the <span class="ui">Opportunities</span> tab in the top bar. A coordinator can only add opportunities in their own department’s fields. Press <span class="ui">+ Add opportunity</span> at the top right. A panel slides in from the side.</p></div></li>
-      <li><div><h3>Fill in the form</h3><p>Enter the company name, the role and the scope (the field it belongs to). Set how many openings the company has. Add any notes you want to remember. Only the OIP sees the notes.</p></div></li>
+      <li><div><h3>Fill in the form</h3><p>Enter the company name, the role and the field(s) from the job description, separated by commas. Students can search open opportunities by these words. Add the job description link, the application link and short requirements if you have them. Set how many openings the company has. Add any notes you want to remember. Only the OIP sees the notes.</p></div></li>
       <li><div><h3>Press “Add to the open pool”</h3><p>If something required is missing, the form tells you what. Otherwise you see a green confirmation and the form clears, so you can add the next one. Press <span class="ui">Close</span> (or Esc) when you are done.</p></div></li>
       <li><div><h3>Assign it to a student</h3><p>The opportunity now sits in the <span class="ui">Open</span> column of the Opportunities board. Pick a student from its list and press <span class="ui">Assign</span>. The card moves along the board as it goes through Interviewing, Offer made and Placed. Prefer rows? Switch to <span class="ui">Table</span> at the top right. Assigned the wrong student? Press <span class="ui">Undo</span> in the message at the bottom of the screen. The list only shows students whose scope matches, who are not placed and who hold fewer than 3 opportunities. The next in queue is listed first. Tip: the Overview’s To do list shows searching students with a <span class="ui">Find a match</span> button.</p></div></li>
     </ol>
@@ -129,7 +129,7 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--li
           <div class="grid rel">
             <div class="fld"><b>Company name *</b><div class="fake">Irbid Robotics</div><em class="num">2</em></div>
             <div class="fld"><b>Role *</b><div class="fake">Automation trainee</div></div>
-            <div class="fld"><b>Scope or field *</b><div class="fake">Mechanical ▾</div></div>
+            <div class="fld"><b>Field(s) from the job description *</b><div class="fake">Mechanical, Automation</div></div>
             <div class="fld"><b>Number of openings *</b><div class="fake">2</div></div>
           </div>
           <div class="fld"><b>Notes (OIP only, optional)</b><div class="fake tall">Called by HR on Monday. Starts in January.</div></div>
@@ -144,8 +144,8 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--li
       <div class="screen" aria-hidden="true">
         <div class="bar"><i></i><i></i><i></i>&nbsp;After pressing “Add to the open pool”</div>
         <div class="body">
-          <div class="success"><b>Added 2 openings at Irbid Robotics</b><span>Automation trainee · Mechanical. It is now in the open pool, and students in that scope can see it. Next, assign it to a student.</span><div class="row"><span class="btn">See open opportunities</span></div></div>
-          <div class="tw"><table><thead><tr><th>Company and role</th><th>Scope</th><th>Status</th><th>Action</th></tr></thead>
+          <div class="success"><b>Added 2 openings at Irbid Robotics</b><span>Automation trainee · Mechanical. It is now in the open pool, and students in that department can see it and apply. Next, assign it to a student.</span><div class="row"><span class="btn">See open opportunities</span></div></div>
+          <div class="tw"><table><thead><tr><th>Company and role</th><th>Field</th><th>Status</th><th>Action</th></tr></thead>
             <tbody><tr><td><b>Irbid Robotics</b><br><span class="muted">Automation trainee</span></td><td>Mechanical</td><td><span class="chip warn">Open</span></td><td class="rel"><div class="row"><span class="fake" style="min-height:34px;padding:4px 8px">Yazan Odeh (next in queue) ▾</span><span class="btn primary">Assign</span></div><em class="num">4</em></td></tr></tbody></table></div>
           <span class="muted" style="font-size:0.85rem">Shown here in Table view. On the Board, the same card sits in the Open column with the same Assign list.</span>
         </div>
@@ -155,10 +155,10 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--li
 
     <div class="callout"><b>What happens after you assign it</b>
       <ol class="flow" aria-label="What happens next">
-        <li><b>Interview</b><span class="muted">The student interviews with the company.</span></li>
+        <li><b>Interview</b><span class="muted">The student interviews with the company. A student can have up to 3 open applications at a time, including ones you assign.</span></li>
         <li><b>Company replies</b><span class="muted">The OIP records the answer on the Company replies tab. It is overdue after 14 days.</span></li>
-        <li><b>7 days to decide</b><span class="muted">If the company accepts, the student has 7 days to accept or release.</span></li>
-        <li><b>Placed</b><span class="muted">Other opportunities return to the pool, and weekly reports begin.</span></li>
+        <li><b>7 days to decide</b><span class="muted">If the company accepts, the student has 7 days to decide, with reminders 2 days before and on the last day.</span></li>
+        <li><b>Placed</b><span class="muted">When the student accepts one offer, their other applications are released and weekly reports begin. If all of a student’s applications close with no offer, they appear under Rejected on the student board so the OIP can follow up.</span></li>
       </ol>
     </div>
     <a class="go" href="index.html#oip/add">Try it: open the Add opportunity panel</a>
@@ -246,20 +246,22 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--li
     <div class="part-head">
       <h2 id="about-h">About this prototype</h2>
     </div>
-    <div class="callout"><b>What Prototype V2 shows</b>
+    <div class="callout"><b>What Prototype V3 shows</b>
       <ul>
-        <li>HTU’s rules, enforced by the system: the 3-opportunity limit, the 7-day decision window, automatic release, the rejection-priority queue, and overdue flags after 14 days.</li>
+        <li>HTU’s rules, enforced by the system: up to 3 open applications per student (a new round starts when all are closed), the 7-day decision window with reminders, automatic release, the rejection-priority queue within each department, and company replies due within 14 days, with reminders and a “Close: no reply” step.</li>
+        <li>A student board for the OIP with six stages (Looking, Interviewing, Waiting, On hold, Hired, Rejected). Drag a card, or use its Move to menu, to record the next step; every move asks to confirm and can be undone.</li>
+        <li>Students apply to open opportunities themselves, search them by company, role or field, and keep notes on each application that their coordinator and the OIP can read.</li>
         <li>A demo sign-in page for students and OIP staff, with sign-out. The company report link works without signing in.</li>
         <li>An OIP Overview with what needs attention today and a To do list with one-click actions.</li>
         <li>An Add opportunity panel for offers the OIP receives from companies. Companies cannot post themselves.</li>
-        <li>A pipeline board that shows every opportunity moving from Open to Placed, with a table view for filtering.</li>
+        <li>An opportunities board that shows every opportunity moving from Open to Placed, with a table view for filtering.</li>
         <li>Undo for one-click actions such as assigning, recording a company’s answer or returning an opportunity to the pool.</li>
         <li>Search for any student or company from the top bar, and a student page that shows the next action.</li>
         <li>Three departments (Computing &amp; Informatics, Engineering Technology, Built Environment Technology). Each OIP coordinator sees only their department’s students and offers; the OIP manager sees all. Students only see offers and fields from their own department.</li>
         <li>A page for each opportunity, with its details, the student, the right actions and its full history. Click a company name anywhere to open it.</li>
         <li>A Back button on every page, a light/dark mode switch, and slogans: “Know where you stand” for students and “From spreadsheets to one source of truth” for the OIP.</li>
         <li>A narrow company screen, opened from a per-student link, used only for a weekly report.</li>
-        <li>A student Home page that shows the next step, plus the open pool, preferred scope, history and updates.</li>
+        <li>A student Home page that shows the next step, plus interviews, open opportunities, and one “Updates and history” timeline.</li>
         <li>Full logs per student, private OIP notes, filters and CSV export.</li>
       </ul>
     </div>
@@ -272,5 +274,5 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--li
     </div>
   </section>
 
-  <footer>Track My Place · Prototype V2 · Team 4×4, HTU Entrepreneurship Bootcamp. <a href="index.html">Back to the app</a></footer>
+  <footer>Track My Place · Prototype V3 · Team 4×4, HTU Entrepreneurship Bootcamp. <a href="index.html">Back to the app</a></footer>
 </div>
